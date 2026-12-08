@@ -39,7 +39,6 @@ export function OpenSourceSupport({
   repoUrl = REPO_URL,
 }: OpenSourceSupportProps) {
   const hasStoreLink = isLiveStoreUrl(storeUrl)
-  const hasDonateLink = !donateUrl.includes('REPLACE_WITH_')
 
   return (
     <section id="support" className="oss-section section">
@@ -97,17 +96,17 @@ export function OpenSourceSupport({
             <div className="oss-card-badge oss-card-badge--gold">Optional Tip</div>
             <h3 className="oss-card-title">Support the developer</h3>
             <p className="oss-card-desc">
-              Darkly Suite is built and maintained independently. If it saves your eyes every day, you can leave an optional one-time or recurring tip via Stripe.
+              Darkly Suite is built and maintained independently. If it saves your eyes every day, you can leave an optional tip via Stripe.
             </p>
             <div className="oss-card-actions">
               <a
-                href={hasDonateLink ? donateUrl : repoUrl}
+                href={donateUrl}
                 className="btn btn-donate"
                 target="_blank"
                 rel="noopener noreferrer"
               >
                 <Heart size={16} />
-                <span>{hasDonateLink ? 'Donate via Stripe' : 'Support via Stripe (Link Pending)'}</span>
+                <span>Donate via Stripe</span>
               </a>
             </div>
             <p className="oss-card-note">

@@ -2,11 +2,10 @@
 export const REPO_URL = 'https://github.com/lucasmccomb/darkly-suite'
 
 /**
- * Stripe Donation Payment Link ("Support the Developer").
- * Create a "Customer chooses what to pay" Payment Link in Stripe Dashboard
- * and replace this URL with your live `https://donate.stripe.com/...` link.
+ * Stripe Donation Payment Link ("Support the developer"). Live on the Eluketronic LLC
+ * account (plink_1UkVItJ1nxcsVJaFXsweAlU1): customer chooses the amount, $1-$500, preset $5.
  */
-export const STRIPE_DONATE_URL = 'https://donate.stripe.com/REPLACE_WITH_YOUR_STRIPE_DONATE_LINK'
+export const STRIPE_DONATE_URL = 'https://donate.stripe.com/6oUbJ23jb8xd2vw8f58AE03'
 
 /** Helper to detect whether a Chrome Web Store URL still uses a placeholder ID. */
 export function isLiveStoreUrl(url?: string): boolean {

@@ -246,7 +246,7 @@ The sites are static Vite + React apps on Cloudflare Pages. The only server code
 - License: **GPL-3.0-or-later** (`LICENSE` at the root; every `package.json` declares it). New dependencies must be GPL-compatible.
 - Donations use a hosted Stripe Payment Link only. There is no payment backend.
 - `DONATE_URL` in `packages/core/src/config.ts` points to `https://darklysuite.com/#support`. Extensions link there, so the Stripe link can change without a Chrome Web Store resubmission.
-- `STRIPE_DONATE_URL` in `packages/landing-shared/src/constants.ts` is the single place for the Stripe URL. It is still a `REPLACE_WITH_YOUR_STRIPE_DONATE_LINK` placeholder until set. `OpenSourceSupport.tsx` falls back to the repo link while it is a placeholder.
+- `STRIPE_DONATE_URL` in `packages/landing-shared/src/constants.ts` is the single place for the Stripe URL. It holds the live link (Payment Link `plink_1UkVItJ1nxcsVJaFXsweAlU1`, customer chooses the amount). To change it, create a new Payment Link on the Eluketronic LLC account and replace the constant.
 - `packages/landing-suite/functions/api/status/[token].ts` is a static stub that returns `paid: true`. **Keep it.** Legacy Darkly for Gmail v1.0.2 installs call it to unlock before Chrome updates them to the free release.
 - Never reintroduce paywalls, license tokens, D1, OAuth, or Stripe server code.
 
