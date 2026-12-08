@@ -7,13 +7,9 @@ import { Toggle } from './shared/Toggle';
 import { Wordmark } from './shared/Wordmark';
 import { usePrefix, useDarklyConfig } from '../context';
 import { Moon, Monitor, SunMoon, Palette, Sunrise, Sunset, Settings, ChevronRight, X, type LucideIcon } from 'lucide-react';
-import type { PriceInfo } from '../payment/client';
 
 interface MiniControlPanelProps {
-  isPro: boolean;
-  prices?: PriceInfo;
   onAllSettings: () => void;
-  onUpgrade: () => void;
   onClose: () => void;
 }
 
@@ -30,7 +26,6 @@ const QUICK_MODES: { value: ThemeMode; label: string }[] = [
   { value: 'sunrise-sunset', label: 'Sunrise/Sunset' },
   { value: 'light', label: 'Default' },
 ];
-
 
 function formatTime(isoString: string | null): string {
   if (!isoString) return '--:--';
@@ -103,7 +98,7 @@ function CompactSunriseSunset({ config, onChange }: {
   );
 }
 
-export function MiniControlPanel({ isPro, prices, onAllSettings, onUpgrade, onClose }: MiniControlPanelProps) {
+export function MiniControlPanel({ onAllSettings, onClose }: MiniControlPanelProps) {
   const p = usePrefix();
   const config = useDarklyConfig();
   const [prefs, setPrefs] = useState<BaseUserPreferences>(DEFAULT_PREFERENCES);
@@ -134,26 +129,6 @@ export function MiniControlPanel({ isPro, prices, onAllSettings, onUpgrade, onCl
 
   if (loading) {
     return <div className={`${p}-dropdown-panel ${p}-dropdown-loading`}>Loading...</div>;
-  }
-
-  // Show paywall if not paid
-  if (!isPro) {
-    return (
-      <div className={`${p}-dropdown-panel`}>
-        <div className={`${p}-dropdown-header`}>
-          <span className={`${p}-dropdown-title`}><Wordmark /></span>
-        </div>
-        <div className={`${p}-dropdown-paywall`}>
-          <p className={`${p}-dropdown-paywall-title`}>Subscribe to use <Wordmark /></p>
-          <p className={`${p}-dropdown-paywall-description`}>
-            Dark mode with plans from {prices?.monthly ?? '$0.99'}/mo.
-          </p>
-          <ActionButton size="compact" fullWidth onClick={onUpgrade}>
-            Subscribe Now
-          </ActionButton>
-        </div>
-      </div>
-    );
   }
 
   return (

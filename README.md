@@ -1,14 +1,14 @@
 # Darkly Suite
 
-> Unified monorepo for 5 Chrome extensions that bring dark mode to Google Workspace and the rest of the web -- Gmail, Sheets, Docs, a combined bundle, and Browse Darkly for every website -- built from shared code with a single payment backend.
+> Free, open-source (GNU GPL v3.0) monorepo for 5 Chrome extensions that bring dark mode to Google Workspace and the rest of the web — Gmail, Sheets, Docs, Drive (combined in Darkly Suite), and Browse Darkly for every website.
 
-**[darklysuite.com](https://darklysuite.com)** | **[gmaildarkly.com](https://gmaildarkly.com)**
+**[darklysuite.com](https://darklysuite.com)** | **[Interactive Demo](docs/demo/darkly-suite-demo.html)** | **[System Map](docs/system-map/darkly-suite-map.html)**
 
 ## Chrome Web Store Launch Status
 
 | Extension | In Development | CWS In-Review | CWS Approved | Published | Version |
 |-----------|:-:|:-:|:-:|:-:|---------|
-| Darkly for Gmail | :white_check_mark: | :white_check_mark: | :white_check_mark: | :white_check_mark: | 1.0.2 |
+| Darkly for Gmail | :white_check_mark: | :white_check_mark: | :white_check_mark: | :white_check_mark: | 1.1.0 |
 | Darkly for Sheets | :white_check_mark: | | | | 1.0.0 |
 | Darkly for Docs | :white_check_mark: | | | | 1.0.0 |
 | Darkly Suite | :white_check_mark: | | | | 1.0.0 |
@@ -18,17 +18,25 @@
 
 ## Screenshots
 
-### Darkly for Gmail
+### Darkly Suite — Light & Dark Split View
 
-![Darkly for Gmail](packages/landing-gmail/public/images/screenshots/panel-open-dark.jpg)
+![Darkly Suite Split View](packages/darkly-suite/store-assets/screenshots/01-suite-hero-split-1280x800.jpg)
 
-### Darkly for Sheets
+### Gmail + In-App Settings Sidebar
 
-![Darkly for Sheets](packages/sheets-darkly/store-assets/screenshots/panel-open-dark-1280x800.jpg)
+![Darkly Suite for Gmail](packages/darkly-suite/store-assets/screenshots/02-gmail-dark-panel-1280x800.jpg)
 
-### Darkly for Docs
+### Google Sheets + Preserve Grid Colors
 
-![Darkly for Docs](packages/landing-docs/public/images/screenshots/panel-open-dark.jpg)
+![Darkly Suite for Sheets](packages/darkly-suite/store-assets/screenshots/03-sheets-preserve-grid-1280x800.jpg)
+
+### Google Docs + Preserve Page Colors
+
+![Darkly Suite for Docs](packages/darkly-suite/store-assets/screenshots/04-docs-preserve-page-1280x800.jpg)
+
+### Google Drive + 5 Scheduling Modes
+
+![Darkly Suite for Drive](packages/darkly-suite/store-assets/screenshots/05-drive-and-modes-1280x800.jpg)
 
 ## Table of Contents
 
@@ -52,7 +60,7 @@
   - [Darkly for Docs](#darkly-for-docs)
   - [Darkly Suite Bundle](#darkly-suite-bundle)
 - [Landing Pages](#landing-pages)
-- [Payment System](#payment-system)
+- [Donations](#donations)
 - [Testing](#testing)
 - [Development](#development)
   - [Dev Mode vs Production Builds](#dev-mode-vs-production-builds)
@@ -63,7 +71,7 @@
 
 ## What is Darkly Suite?
 
-Darkly Suite is a family of Chrome extensions providing dark mode for Google Workspace applications. Each extension uses a CSS filter-based inversion strategy with targeted overrides for media elements and site-specific UI chrome, plus a CSS custom properties system for theme presets. Users get system theme sync, time-based scheduling, sunrise/sunset automation, and five color presets out of the box. The extensions are built from a shared codebase in this pnpm monorepo, with a unified Stripe payment backend hosted on Cloudflare Pages.
+Darkly Suite is a 100% free, open-source (GNU GPL v3.0) family of Chrome extensions providing dark mode for Google Workspace applications. Each extension uses GPU-accelerated CSS filter inversion with targeted re-inversion for media elements, charts, Drive file icons, collaborator cursors, and optional **Preserve Grid Colors** (Sheets) / **Preserve Page Colors** (Docs) toggles. Users get OS theme sync, custom daily scheduling, and local sunrise/sunset automation out of the box — with zero accounts, zero paywalls, and zero telemetry.
 
 ## Extensions at a Glance
 
@@ -89,7 +97,7 @@ packages/
   docs-darkly/           docs-darkly — standalone Docs extension (webpack build)
   darkly-suite/          darkly-suite-ext — bundle extension for all three sites (webpack build)
   browse-darkly/         browse-darkly — dark mode for every website (webpack build)
-  landing-shared/        @darkly/landing-shared — shared landing components, backend functions, admin portal
+  landing-shared/        @darkly/landing-shared — shared landing components and constants
   landing-suite/         @darkly/landing-suite — darklysuite.com (Vite + React + Cloudflare Pages)
   landing-gmail/         @darkly/landing-gmail — gmaildarkly.com (Vite + React, marketing only)
   landing-sheets/        @darkly/landing-sheets — sheetsdarkly.com (Vite + React, marketing only)
@@ -97,7 +105,7 @@ packages/
   landing-browse/        @darkly/landing-browse — browsedarkly.com (Vite + React, marketing only)
 build-tools/             @darkly/build-tools — webpack factory + CSS prefix loader
 scripts/
-  migrate-d1.sh          D1 database migration helper
+  package-extension.sh   builds a production CWS zip into dist-zips/
 ```
 
 ## Quick Start
@@ -106,7 +114,7 @@ scripts/
 # Install all dependencies
 pnpm install
 
-# Development (watch mode, paywall disabled)
+# Development (watch mode, debug logging on)
 pnpm dev:gmail           # Darkly for Gmail
 pnpm dev:sheets          # Darkly for Sheets
 pnpm dev:docs            # Darkly for Docs
@@ -117,10 +125,10 @@ pnpm dev:landing-gmail   # gmaildarkly.com
 
 | Command | Description |
 |---------|-------------|
-| `pnpm dev:gmail` | Dev mode for Gmail extension (watch + paywall bypass) |
-| `pnpm dev:sheets` | Dev mode for Sheets extension (watch + paywall bypass) |
-| `pnpm dev:docs` | Dev mode for Docs extension (watch + paywall bypass) |
-| `pnpm dev:suite` | Dev mode for Darkly Suite bundle (watch + paywall bypass) |
+| `pnpm dev:gmail` | Dev mode for Gmail extension (watch mode) |
+| `pnpm dev:sheets` | Dev mode for Sheets extension (watch mode) |
+| `pnpm dev:docs` | Dev mode for Docs extension (watch mode) |
+| `pnpm dev:suite` | Dev mode for Darkly Suite bundle (watch mode) |
 | `pnpm dev:landing` | Dev mode for darklysuite.com landing page |
 | `pnpm dev:landing-gmail` | Dev mode for gmaildarkly.com landing page |
 
@@ -247,7 +255,7 @@ Each extension uses webpack with a shared factory configuration:
 
 - **ts-loader with transpileOnly** -- TypeScript compilation uses `transpileOnly: true` for fast builds. Type checking is separated into `pnpm -r type-check` using `tsc --noEmit`.
 
-- Each extension has its own `webpack.dev.js` and `webpack.prod.js` that merge with the factory output. Dev config sets `__DEV_MODE__=true` (bypasses paywall); prod config sets `__DEV_MODE__=false`.
+- Each extension has its own `webpack.dev.js` and `webpack.prod.js` that merge with the factory output. Dev config sets `__DEV_MODE__=true` (enables debug logging); prod config sets `__DEV_MODE__=false`.
 
 ### Conflict Detection
 
@@ -322,43 +330,27 @@ GitHub cannot render the interactive version inline, so the image links to it on
 
 | Site | Package | Stack | Purpose |
 |------|---------|-------|---------|
-| [darklysuite.com](https://darklysuite.com) | `@darkly/landing-suite` | Vite + React 19 + Cloudflare Pages | Marketing site + payment backend (Stripe checkout, webhooks, license verification) |
+| [darklysuite.com](https://darklysuite.com) | `@darkly/landing-suite` | Vite + React 19 + Cloudflare Pages | Marketing site, interactive demo, privacy policy, legacy `/api/status` stub |
 | [gmaildarkly.com](https://gmaildarkly.com) | `@darkly/landing-gmail` | Vite + React 19 + Cloudflare Pages | Static marketing site, no backend |
-| (shared) | `@darkly/landing-shared` | React components + Cloudflare Functions | Shared UI components, backend functions, admin portal |
+| (shared) | `@darkly/landing-shared` | React components | Shared UI components, `REPO_URL` and `STRIPE_DONATE_URL` constants |
 
-## Payment System
+## Donations
 
-- **Single Stripe account** with 5 products (Gmail, Sheets, Docs, Suite, Browse) x 3 plans (monthly, yearly, lifetime) = 15 prices
-- **Checkout flow**: Extension sends user to `darklysuite.com/api/checkout` with product/plan parameters, redirects to Stripe Checkout, webhook writes license to Cloudflare D1
-- **License verification**: Extensions call `/api/status` with a token; a Suite license automatically satisfies queries for individual products
-- **Rate limiting**: D1-based sliding window (10 requests per 60 seconds per IP)
-- **CORS**: Restricted to known extension IDs via `ALLOWED_EXTENSION_IDS` environment variable
+- Every feature is free. Optional donations go through a hosted Stripe Payment Link (customer chooses the amount); there is no payment backend.
+- Extensions link to `https://darklysuite.com/#support` (`DONATE_URL` in `packages/core/src/config.ts`), so the Stripe link can change without a Chrome Web Store resubmission.
+- The Stripe URL lives in one constant: `STRIPE_DONATE_URL` in `packages/landing-shared/src/constants.ts`.
+- `packages/landing-suite/functions/api/status/[token].ts` is a static stub that always returns `paid: true`, so legacy Darkly for Gmail v1.0.2 installs unlock until Chrome auto-updates them to the free version.
 
 ## Testing
 
-**495 tests** across 2 test suites (22 test files):
-
-**@darkly/core** (11 test files, 239 tests):
+**193 tests** in `@darkly/core` (8 test files):
 - Theme engine, presets, contrast
 - Scheduler (time-based and sunrise/sunset)
 - Preferences storage
-- Payment gates (including Pro-gating of shortcut actions), client, and checkout poller
 - Keyboard sequence matcher (two-key chords)
 - Panel rendering
 - Sun-times geolocation
 - Conflict detection
-
-**@darkly/landing-shared** (11 test files, 256 tests):
-- Stripe integration
-- Webhook processing (binary status model)
-- License status endpoint
-- Checkout flow
-- Auth (Google OAuth)
-- Admin license management
-- Email notifications (admin + user)
-- CORS handling
-- Product/price types
-- Products configuration
 
 ```bash
 pnpm -r test             # Run all tests
@@ -369,12 +361,12 @@ pnpm --filter @darkly/core test    # Run core tests only
 
 ### Dev Mode vs Production Builds
 
-| Command | `__DEV_MODE__` | Paywall | Use Case |
-|---------|---------------|---------|----------|
-| `pnpm dev:{product}` | `true` | Bypassed (`isPro()` returns `true`) | Local Chrome testing |
-| `pnpm -r build` | `false` | Active (Stripe license required) | Pre-push verification, release |
+| Command | `__DEV_MODE__` | Use Case |
+|---------|---------------|----------|
+| `pnpm dev:{product}` | `true` (debug logging) | Local Chrome testing, watch mode |
+| `pnpm -r build` | `false` | Pre-push verification, release |
 
-Dev mode runs webpack in watch mode. Production builds overwrite `dist/` with paywall-enabled output. After running `pnpm -r build` for verification, always re-run `pnpm dev:{product}` before testing in Chrome.
+Both builds unlock every feature. Production builds overwrite `dist/`; re-run `pnpm dev:{product}` afterward if you want watch mode and debug logs.
 
 ### Pre-Push Verification
 
@@ -441,6 +433,6 @@ Manual deploy uploads the pre-built `dist/` directory directly to Cloudflare's C
 
 ## License
 
-Copyright © 2026 Lucas McComb. All rights reserved. This source is public so it can be read and evaluated as a work sample — it is not open source, and no right to use, modify, or redistribute it is granted. See [NOTICE](NOTICE).
+Darkly Suite is free software licensed under the **GNU General Public License v3.0 (GPL-3.0-or-later)**. See [LICENSE](LICENSE) for the full text.
 
 Third-party dependencies bundled into each extension keep their own licenses and are attributed in the `THIRD-PARTY-LICENSES.txt` that ships in every extension package.

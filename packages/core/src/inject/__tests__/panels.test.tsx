@@ -27,10 +27,7 @@ describe('createSettingsModal', () => {
     button.focus();
     expect(document.activeElement).toBe(button);
 
-    const modal = createSettingsModal(config, {
-      isPro: true,
-      onUpgrade: jest.fn(),
-    });
+    const modal = createSettingsModal(config);
 
     modal.show();
     expect(modal.isVisible()).toBe(true);
@@ -41,10 +38,7 @@ describe('createSettingsModal', () => {
   });
 
   it('does not throw if no element was focused before show', () => {
-    const modal = createSettingsModal(config, {
-      isPro: true,
-      onUpgrade: jest.fn(),
-    });
+    const modal = createSettingsModal(config);
 
     modal.show();
     modal.hide();
@@ -52,10 +46,7 @@ describe('createSettingsModal', () => {
   });
 
   it('removes escape key listener on hide', () => {
-    const modal = createSettingsModal(config, {
-      isPro: true,
-      onUpgrade: jest.fn(),
-    });
+    const modal = createSettingsModal(config);
 
     modal.show();
     expect(modal.isVisible()).toBe(true);
@@ -80,9 +71,7 @@ describe('createMiniPanel', () => {
     document.body.appendChild(anchor);
 
     const panel = createMiniPanel(config, {
-      isPro: true,
       onAllSettings: jest.fn(),
-      onUpgrade: jest.fn(),
     });
 
     panel.show(anchor);
@@ -104,9 +93,7 @@ describe('createMiniPanel', () => {
     document.body.appendChild(anchor);
 
     const panel = createMiniPanel(config, {
-      isPro: true,
       onAllSettings: jest.fn(),
-      onUpgrade: jest.fn(),
     });
 
     panel.show(anchor);

@@ -1,13 +1,10 @@
-# Distribution Settings - Darkly for Gmail
+# Distribution Settings — Darkly for Gmail
 
 ## Payments
 
-Select: **Contains in-app purchases**
+Select: **Free** (uncheck "Contains in-app purchases")
 
-All dark mode features require a paid subscription via Stripe checkout
-at darklysuite.com. Plans: monthly ($0.99/mo), yearly ($5.99/yr), or lifetime
-($9.99 one-time). No free tier - the extension shows a subscription prompt
-until the user subscribes.
+Darkly for Gmail v1.1.0 is now 100% free and open source (GNU GPL v3.0). All features are unlocked out of the box with no accounts, subscriptions, or paywalls.
 
 ## Visibility
 
@@ -17,3 +14,7 @@ Select: **Public**
 
 - [x] All regions
 - [x] All unlisted regions
+
+## Mature Content
+
+No

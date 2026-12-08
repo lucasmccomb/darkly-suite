@@ -1,10 +1,10 @@
 {
   "manifest_version": 3,
   "name": "Darkly for Google Sheets\u2122",
-  "description": "Dark mode for Google Sheets with OS theme sync, sunset scheduling, and color presets. Settings right inside Sheets.",
+  "description": "Free, open-source dark mode for Google Sheets with OS theme sync, sunset scheduling, and Preserve Grid Colors.",
   "version": "1.0.0",
   "permissions": ["storage", "alarms", "offscreen"],
-  "host_permissions": ["https://docs.google.com/*", "https://darklysuite.com/*", "https://api.sunrise-sunset.org/*"],
+  "host_permissions": ["https://docs.google.com/spreadsheets/*", "https://api.sunrise-sunset.org/*"],
   "background": {
     "service_worker": "background.js"
   },
@@ -17,11 +17,6 @@
         "styles/settings-panel.css"
       ],
       "js": ["content.js"],
-      "run_at": "document_end"
-    },
-    {
-      "matches": ["https://sheetsdarkly.com/*", "https://darklysuite.com/*"],
-      "js": ["landing-bridge.js"],
       "run_at": "document_end"
     }
   ],

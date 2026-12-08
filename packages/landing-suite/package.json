@@ -1,8 +1,8 @@
 {
   "name": "@darkly/landing-suite",
   "version": "1.0.0",
-  "license": "UNLICENSED",
-  "description": "Landing page and payment backend for darklysuite.com",
+  "license": "GPL-3.0-or-later",
+  "description": "Marketing site for darklysuite.com",
   "private": true,
   "type": "module",
   "scripts": {

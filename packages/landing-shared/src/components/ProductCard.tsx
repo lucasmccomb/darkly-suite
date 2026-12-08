@@ -7,11 +7,18 @@ interface ProductCardProps {
   description: string
   icon: ReactNode
   link: string
-  price: string
+  badge?: string
   onClick?: () => void
 }
 
-export function ProductCard({ name, description, icon, link, price, onClick }: ProductCardProps) {
+export function ProductCard({
+  name,
+  description,
+  icon,
+  link,
+  badge = 'Free & Open Source',
+  onClick,
+}: ProductCardProps) {
   if (onClick) {
     return (
       <button type="button" className="product-card" onClick={onClick}>
@@ -19,7 +26,7 @@ export function ProductCard({ name, description, icon, link, price, onClick }: P
         <h3 className="product-card-name">{name}</h3>
         <p className="product-card-desc">{description}</p>
         <div className="product-card-footer">
-          <span className="product-card-price">From {price}</span>
+          <span className="product-card-price">{badge}</span>
           <ArrowRight size={16} />
         </div>
       </button>
@@ -32,7 +39,7 @@ export function ProductCard({ name, description, icon, link, price, onClick }: P
       <h3 className="product-card-name">{name}</h3>
       <p className="product-card-desc">{description}</p>
       <div className="product-card-footer">
-        <span className="product-card-price">From {price}</span>
+        <span className="product-card-price">{badge}</span>
         <ArrowRight size={16} />
       </div>
     </Link>

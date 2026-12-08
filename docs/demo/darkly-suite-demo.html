@@ -1,0 +1,2213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Darkly Suite — Interactive Demo (Gmail, Sheets, Docs &amp; Drive)</title>
+  <style>
+    /* =====================================================================
+       Darkly Suite — High-Fidelity Self-Contained Interactive Demo
+       Covers Gmail, Google Sheets, Google Docs, and Google Drive with
+       authentic filter-inversion theming and real Darkly widget controls.
+       License: GNU GPL v3.0 — https://github.com/lucasmccomb/darkly-suite
+       ===================================================================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --demo-bg: #080814;
+      --demo-surface: #121226;
+      --demo-border: rgba(255, 255, 255, 0.1);
+      --gold-1: #f5c842;
+      --gold-2: #d4941c;
+      --blue-1: #1a73e8;
+      --blue-2: #1a2d6b;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Google Sans", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    html, body {
+      height: 100%;
+      width: 100%;
+      background: var(--demo-bg);
+      color: #e8eaed;
+      font-family: var(--font-sans);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Outer Interactive Showcase Shell ── */
+    .shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+    }
+    body.capture-mode .shell-bar { display: none !important; }
+    body.capture-mode .stage-wrap { padding: 0; }
+    body.capture-mode .browser-frame {
+      border-radius: 0;
+      border: none;
+      box-shadow: none;
+      max-width: none;
+      max-height: none;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    .shell-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 18px;
+      background: #0d0d1f;
+      border-bottom: 1px solid rgba(255,255,255,0.09);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+    .shell-brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 700;
+      font-size: 14px;
+      color: #f8f9fa;
+      letter-spacing: -0.01em;
+    }
+    .shell-brand-badge {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      color: var(--gold-1);
+      background: rgba(245, 200, 66, 0.12);
+      border: 1px solid rgba(212, 148, 28, 0.35);
+    }
+    .shell-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .seg-group {
+      display: inline-flex;
+      background: #171730;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .seg-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: none;
+      background: transparent;
+      color: #9aa0a6;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 140ms ease;
+    }
+    .seg-btn:hover { color: #e8eaed; background: rgba(255,255,255,0.05); }
+    .seg-btn.active {
+      color: #0b0b18;
+      background: linear-gradient(135deg, var(--gold-1), var(--gold-2));
+      box-shadow: 0 2px 10px rgba(212,148,28,0.28);
+    }
+    .seg-btn--blue.active {
+      color: #fff;
+      background: #1a73e8;
+      box-shadow: 0 2px 10px rgba(26,115,232,0.3);
+    }
+    .app-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* ── Stage & Chrome Browser Frame ── */
+    .stage-wrap {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: radial-gradient(circle at 50% 0%, #151533 0%, #080814 75%);
+    }
+    .browser-frame {
+      width: 100%;
+      height: 100%;
+      max-width: 1360px;
+      max-height: 860px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.14);
+      box-shadow: 0 24px 80px rgba(0,0,0,0.65);
+      display: flex;
+      flex-direction: column;
+      background: #ffffff;
+      position: relative;
+    }
+
+    /* Chrome top bar (light by default; dark when view=dark) */
+    .chrome-bar {
+      height: 38px;
+      background: #dee1e6;
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      gap: 10px;
+      border-bottom: 1px solid #c8ccd2;
+      flex-shrink: 0;
+      transition: background 200ms ease, border-color 200ms ease;
+    }
+    .browser-frame[data-chrome-theme="dark"] .chrome-bar {
+      background: #202124;
+      border-bottom-color: #35363a;
+    }
+    .traffic-lights { display: flex; gap: 7px; align-items: center; }
+    .tl { width: 11px; height: 11px; border-radius: 50%; }
+    .tl-r { background: #ff5f56; }
+    .tl-y { background: #ffbd2e; }
+    .tl-g { background: #27c93f; }
+    .url-bar {
+      flex: 1;
+      max-width: 580px;
+      margin: 0 auto;
+      height: 24px;
+      border-radius: 12px;
+      background: #ffffff;
+      color: #3c4043;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      gap: 6px;
+    }
+    .browser-frame[data-chrome-theme="dark"] .url-bar {
+      background: #292a2d;
+      color: #bdc1c6;
+    }
+    .url-lock { opacity: 0.65; font-size: 11px; }
+
+    /* Viewport container supporting single + split compare */
+    .viewport {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      overflow: hidden;
+      background: #fff;
+    }
+    .layer {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #fff;
+    }
+    .layer-dark {
+      z-index: 2;
+    }
+    .browser-frame[data-chrome-theme="dark"] .layer-dark,
+    .browser-frame[data-chrome-theme="dark"] .viewport {
+      background: #0b0b0f;
+    }
+    .layer-light-split {
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    /* Split slider handle */
+    .split-divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: linear-gradient(180deg, var(--gold-1), var(--gold-2));
+      z-index: 40;
+      cursor: ew-resize;
+      display: none;
+      box-shadow: 0 0 18px rgba(245, 200, 66, 0.7);
+    }
+    .split-divider.visible { display: block; }
+    .split-knob {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #0c0c1c;
+      border: 2px solid var(--gold-1);
+      color: var(--gold-1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+      user-select: none;
+    }
+    .split-badge {
+      position: absolute;
+      bottom: 16px;
+      z-index: 35;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      display: none;
+      pointer-events: none;
+    }
+    .split-badge.visible { display: inline-flex; align-items: center; gap: 5px; }
+    .split-badge--light {
+      left: 16px;
+      background: rgba(255,255,255,0.92);
+      color: #202124;
+      border: 1px solid #dadce0;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+    .split-badge--dark {
+      right: 16px;
+      background: rgba(12,12,26,0.92);
+      color: var(--gold-1);
+      border: 1px solid rgba(212,148,28,0.55);
+      box-shadow: 0 2px 14px rgba(0,0,0,0.45);
+    }
+
+    /* =====================================================================
+       EXACT DARKLY FILTER-INVERSION ENGINE
+       Mirrors packages/site-*/src/styles/*-overrides.css!
+       ===================================================================== */
+    .app-surface {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: #ffffff;
+      color: #202124;
+      transition: filter 220ms ease;
+    }
+    .app-surface[data-darkly-theme="dark"] {
+      filter: invert(1) hue-rotate(180deg);
+      background: #ffffff;
+    }
+    .app-surface[data-darkly-theme="dark"] .ds-modal-backdrop {
+      background: rgba(255, 255, 255, 0.45);
+    }
+    /* Media, brand icons, avatars, charts, collaborator cursors re-inverted */
+    .app-surface[data-darkly-theme="dark"] .reinvert,
+    .app-surface[data-darkly-theme="dark"] .ds-widget-isolate {
+      filter: invert(1) hue-rotate(180deg);
+    }
+    /* Preserve Grid Colors (Sheets) */
+    .app-surface[data-darkly-theme="dark"][data-ds-grid="preserve"] .sheets-grid-preserve {
+      filter: invert(1) hue-rotate(180deg);
+    }
+    /* Avoid double re-inversion of chart inside already-preserved grid */
+    .app-surface[data-darkly-theme="dark"][data-ds-grid="preserve"] .sheets-grid-preserve .reinvert {
+      filter: none;
+    }
+    /* Preserve Page Colors (Docs) */
+    .app-surface[data-darkly-theme="dark"][data-ds-page="preserve"] .docs-page-preserve {
+      filter: invert(1) hue-rotate(180deg);
+    }
+    .app-surface[data-darkly-theme="dark"][data-ds-page="preserve"] .docs-page-preserve .reinvert {
+      filter: none;
+    }
+
+    /* =====================================================================
+       SHARED GOOGLE WORKSPACE CHROME
+       ===================================================================== */
+    .gw-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #4285f4, #6c5ce7);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .ds-coin-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      transition: background 140ms ease, transform 140ms ease;
+    }
+    .ds-coin-btn:hover { background: rgba(60,64,67,0.1); transform: scale(1.06); }
+    .ds-coin-btn img, .ds-coin-btn svg { width: 22px; height: 22px; display: block; border-radius: 5px; }
+
+    /* =====================================================================
+       1. GMAIL UI (Material 3)
+       ===================================================================== */
+    .gmail-app {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      background: #f6f8fc;
+    }
+    .gmail-header {
+      height: 58px;
+      display: flex;
+      align-items: center;
+      padding: 0 14px 0 18px;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+    .gmail-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 210px;
+      font-size: 20px;
+      font-weight: 500;
+      color: #444746;
+    }
+    .gmail-search {
+      flex: 1;
+      max-width: 620px;
+      height: 42px;
+      background: #eaf1fb;
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      gap: 12px;
+      color: #444746;
+      font-size: 14px;
+    }
+    .gmail-header-actions {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #444746;
+    }
+    .icon-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #444746;
+    }
+    .gmail-main {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      padding: 0 0 12px 0;
+    }
+    .gmail-nav {
+      width: 224px;
+      padding: 6px 12px 12px 10px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .gmail-compose {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: #c2e7ff;
+      color: #001d35;
+      font-weight: 600;
+      font-size: 14px;
+      padding: 14px 20px;
+      border-radius: 16px;
+      width: fit-content;
+      margin: 0 0 14px 4px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .gmail-nav-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 7px 14px;
+      border-radius: 0 20px 20px 0;
+      font-size: 13.5px;
+      color: #444746;
+    }
+    .gmail-nav-item.active {
+      background: #d3e3fd;
+      color: #001d35;
+      font-weight: 600;
+    }
+    .gmail-nav-count { margin-left: auto; font-size: 12px; font-weight: 600; }
+    .gmail-nav-section {
+      font-size: 12px;
+      font-weight: 600;
+      color: #5f6368;
+      padding: 14px 14px 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .label-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+
+    .gmail-inbox-card {
+      flex: 1;
+      min-width: 0;
+      background: #ffffff;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid #eceff5;
+    }
+    .gmail-toolbar {
+      height: 44px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      border-bottom: 1px solid #f1f3f4;
+      color: #5f6368;
+      font-size: 12px;
+    }
+    .gmail-tabs {
+      display: flex;
+      border-bottom: 1px solid #f1f3f4;
+      padding: 0 8px;
+    }
+    .gmail-tab {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 18px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #5f6368;
+      width: 190px;
+      position: relative;
+    }
+    .gmail-tab.active { color: #0b57d0; font-weight: 600; }
+    .gmail-tab.active::after {
+      content: "";
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 0;
+      height: 3px;
+      background: #0b57d0;
+      border-radius: 3px 3px 0 0;
+    }
+    .gmail-rows { flex: 1; overflow: hidden; }
+    .gmail-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 16px;
+      border-bottom: 1px solid #f1f3f4;
+      font-size: 13.5px;
+      color: #202124;
+      background: #ffffff;
+    }
+    .gmail-row.read { background: #f2f6fc; color: #444746; }
+    .gmail-row .cb {
+      width: 15px;
+      height: 15px;
+      border: 1.5px solid #9aa0a6;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+    .gmail-row .star { color: #9aa0a6; font-size: 15px; flex-shrink: 0; }
+    .gmail-row .star.on { color: #f4b400; }
+    .gmail-sender { width: 158px; flex-shrink: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .gmail-row.unread .gmail-sender,
+    .gmail-row.unread .gmail-subj,
+    .gmail-row.unread .gmail-date { font-weight: 700; color: #1f1f1f; }
+    .gmail-preview {
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .gmail-snippet { color: #5f6368; font-weight: 400; }
+    .gmail-chip {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 4px;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+    .gmail-date { font-size: 12px; color: #5f6368; flex-shrink: 0; margin-left: 8px; }
+    .gmail-rail {
+      width: 52px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 10px;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+    .gmail-sidebar-host {
+      width: 304px;
+      margin-left: 10px;
+      flex-shrink: 0;
+      display: none;
+    }
+    .gmail-sidebar-host.open { display: block; }
+
+    /* =====================================================================
+       2. GOOGLE SHEETS UI
+       ===================================================================== */
+    .sheets-app {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      background: #f9fbfd;
+    }
+    .editor-top {
+      display: flex;
+      align-items: center;
+      padding: 8px 14px 4px 14px;
+      gap: 10px;
+    }
+    .editor-title-block { display: flex; flex-direction: column; gap: 2px; }
+    .editor-title-row { display: flex; align-items: center; gap: 8px; }
+    .editor-doc-title { font-size: 17px; font-weight: 500; color: #1f1f1f; }
+    .editor-menus { display: flex; gap: 12px; font-size: 13px; color: #444746; }
+    .editor-top-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+    .share-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 18px;
+      border-radius: 20px;
+      background: #c2e7ff;
+      color: #001d35;
+      font-weight: 600;
+      font-size: 13.5px;
+    }
+    .editor-toolbar {
+      margin: 4px 14px 6px;
+      height: 38px;
+      background: #edf2fa;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      padding: 0 14px;
+      gap: 12px;
+      font-size: 12.5px;
+      color: #444746;
+      flex-shrink: 0;
+    }
+    .tb-sep { width: 1px; height: 18px; background: #c7cdd6; }
+    .sheets-formula {
+      height: 28px;
+      background: #ffffff;
+      border-top: 1px solid #e1e3e1;
+      border-bottom: 1px solid #e1e3e1;
+      display: flex;
+      align-items: center;
+      font-size: 12.5px;
+      flex-shrink: 0;
+    }
+    .sheets-cell-ref {
+      width: 78px;
+      padding: 0 10px;
+      border-right: 1px solid #e1e3e1;
+      color: #202124;
+      font-weight: 500;
+    }
+    .sheets-fx {
+      padding: 0 10px;
+      color: #5f6368;
+      font-style: italic;
+      font-family: Georgia, serif;
+      border-right: 1px solid #e1e3e1;
+    }
+    .sheets-formula-val {
+      padding: 0 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #202124;
+    }
+    .sheets-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+    }
+    .sheets-grid-wrap {
+      flex: 1;
+      min-width: 0;
+      position: relative;
+      overflow: hidden;
+      background: #ffffff;
+    }
+    .sheets-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      table-layout: fixed;
+    }
+    .sheets-table th {
+      background: #f8f9fa;
+      border: 1px solid #e1e3e1;
+      color: #5f6368;
+      font-weight: 500;
+      height: 24px;
+      text-align: center;
+    }
+    .sheets-table td {
+      border: 1px solid #e6e8ec;
+      height: 26px;
+      padding: 0 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #202124;
+      background: #ffffff;
+    }
+    .sheets-table td.row-num {
+      background: #f8f9fa;
+      color: #5f6368;
+      text-align: center;
+      width: 38px;
+      padding: 0;
+    }
+    .sheets-table tr.hdr td:not(.row-num) {
+      background: #e8f0fe;
+      color: #174ea6;
+      font-weight: 700;
+    }
+    .sheets-table tr.total-row td:not(.row-num) {
+      background: #f1f3f4;
+      font-weight: 700;
+      border-top: 2px solid #bdc1c6;
+    }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .cell-selected { outline: 2px solid #1a73e8; outline-offset: -2px; background: #e8f0fe !important; }
+    .pill-ok {
+      display: inline-block;
+      background: #e6f4ea;
+      color: #137333;
+      padding: 1px 8px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .pill-warn {
+      display: inline-block;
+      background: #fef7e0;
+      color: #b06000;
+      padding: 1px 8px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .pill-over {
+      display: inline-block;
+      background: #fce8e6;
+      color: #c5221f;
+      padding: 1px 8px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .sheets-chart-card {
+      position: absolute;
+      right: 22px;
+      bottom: 24px;
+      width: 340px;
+      background: #ffffff;
+      border: 1px solid #dadce0;
+      border-radius: 10px;
+      padding: 14px 16px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.09);
+    }
+    .sheets-chart-title { font-size: 13px; font-weight: 700; color: #202124; margin-bottom: 4px; }
+    .sheets-chart-sub { font-size: 11px; color: #5f6368; margin-bottom: 10px; }
+    .sheets-footer {
+      height: 34px;
+      background: #f9fbfd;
+      border-top: 1px solid #e1e3e1;
+      display: flex;
+      align-items: center;
+      padding: 0 14px;
+      gap: 6px;
+      font-size: 12.5px;
+      flex-shrink: 0;
+    }
+    .sheet-tab {
+      padding: 5px 14px;
+      border-radius: 6px;
+      color: #5f6368;
+      font-weight: 500;
+    }
+    .sheet-tab.active {
+      background: #e8f0fe;
+      color: #0b57d0;
+      font-weight: 600;
+    }
+
+    /* =====================================================================
+       3. GOOGLE DOCS UI
+       ===================================================================== */
+    .docs-app {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      background: #f9fbfd;
+    }
+    .docs-ruler {
+      height: 22px;
+      background: #f9fbfd;
+      border-bottom: 1px solid #e1e3e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      color: #5f6368;
+      flex-shrink: 0;
+    }
+    .docs-ruler-track {
+      width: 660px;
+      height: 100%;
+      background: #ffffff;
+      border-left: 1px solid #dadce0;
+      border-right: 1px solid #dadce0;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding: 0 24px 2px;
+      font-family: var(--font-mono);
+    }
+    .docs-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      background: #f9fbfd;
+    }
+    .docs-outline {
+      width: 220px;
+      padding: 18px 14px;
+      flex-shrink: 0;
+      font-size: 12.5px;
+      color: #444746;
+    }
+    .docs-outline-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #5f6368;
+      margin-bottom: 10px;
+    }
+    .docs-outline-item {
+      padding: 6px 10px;
+      border-radius: 8px;
+      margin-bottom: 2px;
+    }
+    .docs-outline-item.active {
+      background: #d3e3fd;
+      color: #041e49;
+      font-weight: 600;
+    }
+    .docs-outline-sub { padding-left: 22px; color: #5f6368; }
+    .docs-canvas-area {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      justify-content: center;
+      padding: 18px 20px;
+      overflow: hidden;
+      position: relative;
+    }
+    .docs-page {
+      width: 680px;
+      background: #ffffff;
+      border: 1px solid #dcdfe4;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+      padding: 40px 52px;
+      color: #1f1f1f;
+      font-size: 13.5px;
+      line-height: 1.6;
+      position: relative;
+    }
+    .docs-h1 { font-size: 24px; font-weight: 700; color: #111; margin-bottom: 4px; letter-spacing: -0.02em; }
+    .docs-meta { font-size: 12px; color: #5f6368; margin-bottom: 20px; }
+    .docs-h2 { font-size: 15.5px; font-weight: 700; color: #1a73e8; margin: 18px 0 6px; }
+    .docs-p { margin-bottom: 10px; color: #2b2d30; }
+    .docs-callout {
+      background: #f0f6ff;
+      border-left: 3px solid #1a73e8;
+      padding: 10px 14px;
+      border-radius: 0 6px 6px 0;
+      margin: 12px 0;
+      font-size: 12.5px;
+      color: #1e3a5f;
+    }
+    .docs-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 12.5px;
+    }
+    .docs-table th, .docs-table td {
+      border: 1px solid #dadce0;
+      padding: 7px 10px;
+      text-align: left;
+    }
+    .docs-table th { background: #f1f3f4; font-weight: 600; color: #202124; }
+    .collab-cursor {
+      display: inline-block;
+      position: relative;
+      width: 2px;
+      height: 16px;
+      background: #e91e63;
+      vertical-align: text-bottom;
+      margin: 0 1px;
+    }
+    .collab-tag {
+      position: absolute;
+      top: -17px;
+      left: 0;
+      background: #e91e63;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 3px 3px 3px 0;
+      white-space: nowrap;
+    }
+    .docs-comment-card {
+      position: absolute;
+      right: 16px;
+      top: 138px;
+      width: 205px;
+      background: #ffffff;
+      border: 1px solid #dadce0;
+      border-radius: 10px;
+      padding: 11px 12px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+      font-size: 12px;
+    }
+
+    /* =====================================================================
+       4. GOOGLE DRIVE UI
+       ===================================================================== */
+    .drive-app {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      background: #f8fafd;
+    }
+    .drive-header {
+      height: 58px;
+      display: flex;
+      align-items: center;
+      padding: 0 16px 0 18px;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+    .drive-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 210px;
+      font-size: 20px;
+      font-weight: 500;
+      color: #444746;
+    }
+    .drive-main {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      padding: 0 16px 14px 0;
+    }
+    .drive-nav {
+      width: 224px;
+      padding: 4px 12px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .drive-new-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #ffffff;
+      color: #1f1f1f;
+      font-weight: 600;
+      font-size: 14px;
+      padding: 13px 20px;
+      border-radius: 16px;
+      width: fit-content;
+      margin: 0 0 14px 4px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+    .drive-storage {
+      margin-top: 16px;
+      padding: 10px 14px;
+      font-size: 12px;
+      color: #5f6368;
+    }
+    .drive-bar {
+      height: 4px;
+      background: #e0e3e7;
+      border-radius: 4px;
+      margin: 8px 0 6px;
+      overflow: hidden;
+    }
+    .drive-bar-fill { width: 28%; height: 100%; background: #1a73e8; border-radius: 4px; }
+    .drive-content {
+      flex: 1;
+      min-width: 0;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 18px 22px;
+      border: 1px solid #eceff5;
+      overflow: hidden;
+    }
+    .drive-section-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #444746;
+      margin: 0 0 12px;
+    }
+    .drive-folders {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .drive-folder {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      background: #f0f4f9;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #1f1f1f;
+    }
+    .drive-file-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .drive-file-table th {
+      text-align: left;
+      padding: 8px 10px;
+      font-weight: 600;
+      color: #5f6368;
+      border-bottom: 1px solid #e1e3e1;
+      font-size: 12px;
+    }
+    .drive-file-table td {
+      padding: 10px 10px;
+      border-bottom: 1px solid #f1f3f4;
+      color: #202124;
+    }
+    .drive-file-name { display: flex; align-items: center; gap: 10px; font-weight: 500; }
+
+    /* =====================================================================
+       REAL DARKLY SUITE WIDGETS (SettingsPanel, GmailSidebar, MiniPanel)
+       ===================================================================== */
+    .ds-widget-surface {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.4;
+      color: #202124;
+      background: #ffffff;
+      border-radius: 12px;
+      border: 1px solid #dadce0;
+      box-shadow: 0 10px 34px rgba(0,0,0,0.22);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .ds-widget-surface.dark-ui {
+      color: #e8eaed;
+      background: #0b0b0f;
+      border: 2px solid #d4941c;
+      box-shadow: 0 0 40px rgba(212,148,28,0.42), 0 0 80px rgba(212,148,28,0.16);
+      color-scheme: dark;
+    }
+    .ds-widget-surface.sidebar-mode.dark-ui {
+      border-width: 1px;
+      box-shadow: 0 0 24px rgba(212,148,28,0.22);
+    }
+
+    /* Centered modal overlay for Sheets/Docs/Drive */
+    .ds-modal-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      background: rgba(0,0,0,0.52);
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .ds-modal-backdrop.open { display: flex; }
+    .ds-modal-card { width: 556px; max-width: calc(100% - 32px); }
+
+    /* Mini control dropdown */
+    .ds-mini-popover {
+      position: absolute;
+      top: 52px;
+      right: 112px;
+      width: 230px;
+      z-index: 26;
+      display: none;
+    }
+    .ds-mini-popover.open { display: block; }
+
+    .ds-panel-inner { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    .ds-panel-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 11px;
+      border-bottom: 1px solid rgba(128,128,128,0.24);
+    }
+    .ds-panel-brand { display: flex; align-items: center; gap: 10px; }
+    .ds-wordmark {
+      display: inline-flex;
+      align-items: center;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+    .ds-wordmark-text {
+      background: linear-gradient(135deg, #1a73e8, #1a2d6b);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .dark-ui .ds-wordmark-text {
+      background: linear-gradient(135deg, #f5c842, #d4941c);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .ds-toggle-wrap { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .ds-switch {
+      width: 34px;
+      height: 19px;
+      border-radius: 999px;
+      background: #9aa0a6;
+      position: relative;
+      transition: background 150ms ease;
+      border: none;
+      cursor: pointer;
+    }
+    .ds-switch.on { background: #34a853; }
+    .ds-switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 150ms ease;
+    }
+    .ds-switch.on::after { transform: translateX(15px); }
+    .ds-close-x {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: inherit;
+      opacity: 0.7;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .ds-close-x:hover { opacity: 1; background: rgba(128,128,128,0.16); }
+
+    .ds-modal-grid { display: flex; gap: 18px; }
+    .ds-modal-left { width: 214px; flex-shrink: 0; display: flex; flex-direction: column; gap: 14px; }
+    .ds-modal-right {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px;
+      border-radius: 10px;
+      background: rgba(128,128,128,0.06);
+    }
+    .ds-sec-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.65;
+      margin-bottom: 6px;
+    }
+    .ds-modes { display: flex; flex-direction: column; gap: 6px; }
+    .ds-mode-opt {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(128,128,128,0.26);
+      background: transparent;
+      color: inherit;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: all 120ms ease;
+    }
+    .ds-mode-opt.active {
+      border-color: #8ab4f8;
+      background: rgba(138,180,248,0.14);
+      font-weight: 600;
+    }
+    .ds-radio {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid #7a808a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .ds-mode-opt.active .ds-radio { border-color: #8ab4f8; }
+    .ds-mode-opt.active .ds-radio::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #8ab4f8;
+    }
+    .ds-site-section {
+      padding-top: 10px;
+      border-top: 1px solid rgba(128,128,128,0.2);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .ds-site-hint { font-size: 11.5px; opacity: 0.72; line-height: 1.45; }
+    .ds-detail-icon { font-size: 36px; margin-bottom: 8px; opacity: 0.85; }
+    .ds-detail-title { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+    .ds-detail-desc { font-size: 12px; opacity: 0.75; line-height: 1.5; max-width: 240px; }
+    .ds-sun-grid { display: flex; gap: 22px; margin: 12px 0; }
+    .ds-sun-col { display: flex; flex-direction: column; gap: 2px; }
+    .ds-sun-lbl { font-size: 10px; opacity: 0.6; letter-spacing: 0.06em; text-transform: uppercase; }
+    .ds-sun-val { font-size: 14px; font-weight: 700; }
+    .ds-time-row { display: flex; gap: 10px; margin-top: 10px; }
+    .ds-time-pill {
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(128,128,128,0.35);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Gmail sidebar collapsible badges */
+    .ds-badge-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      opacity: 0.85;
+      padding: 4px 0;
+    }
+    .ds-pill-active {
+      background: #1e7e34;
+      color: #fff;
+      font-size: 9px;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    .ds-pill-inactive {
+      background: rgba(217,48,37,0.22);
+      color: #f28b82;
+      font-size: 9px;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    /* Shared SettingsFooter */
+    .ds-footer {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      padding-top: 11px;
+      border-top: 1px solid rgba(128,128,128,0.22);
+      font-size: 11px;
+    }
+    .ds-support-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      text-decoration: none;
+      color: #1a2d6b;
+      background: rgba(26,115,232,0.08);
+      border: 1px solid rgba(26,115,232,0.24);
+    }
+    .dark-ui .ds-support-pill {
+      color: #f5c842;
+      background: rgba(245,200,66,0.09);
+      border-color: rgba(212,148,28,0.36);
+    }
+    .ds-footer-links { opacity: 0.78; }
+    .ds-footer-links a { color: #8ab4f8; text-decoration: none; }
+    .ds-widget-surface:not(.dark-ui) .ds-footer-links a { color: #1a73e8; }
+
+    /* Mini Panel list */
+    .ds-mini-list { display: flex; flex-direction: column; gap: 3px; }
+    .ds-mini-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: inherit;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+    }
+    .ds-mini-btn:hover { background: rgba(128,128,128,0.14); }
+    .ds-mini-btn.active { background: rgba(138,180,248,0.18); color: #8ab4f8; font-weight: 600; }
+    .ds-mini-div { border: none; border-top: 1px solid rgba(128,128,128,0.22); margin: 4px 0; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- Interactive Controls Bar (hidden when ?capture=1) -->
+    <header class="shell-bar">
+      <div class="shell-brand">
+        <span id="shell-logo"></span>
+        <span>Darkly Suite Interactive Demo</span>
+        <span class="shell-brand-badge">Free &amp; Open Source · GPL-3.0</span>
+      </div>
+      <div class="shell-controls">
+        <div class="seg-group" id="app-switcher">
+          <button class="seg-btn active" data-app="gmail"><span class="app-dot" style="background:#ea4335"></span>Gmail</button>
+          <button class="seg-btn" data-app="sheets"><span class="app-dot" style="background:#34a853"></span>Sheets</button>
+          <button class="seg-btn" data-app="docs"><span class="app-dot" style="background:#4285f4"></span>Docs</button>
+          <button class="seg-btn" data-app="drive"><span class="app-dot" style="background:#fbbc04"></span>Drive</button>
+        </div>
+        <div class="seg-group" id="view-switcher">
+          <button class="seg-btn seg-btn--blue active" data-view="dark">Dark</button>
+          <button class="seg-btn seg-btn--blue" data-view="light">Light</button>
+          <button class="seg-btn seg-btn--blue" data-view="split">Split Compare</button>
+        </div>
+        <div class="seg-group" id="panel-switcher">
+          <button class="seg-btn" data-panel="settings">Settings Widget</button>
+          <button class="seg-btn" data-panel="mini">Mini Panel</button>
+          <button class="seg-btn" data-panel="none">Clean View</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Simulated Chrome Browser -->
+    <main class="stage-wrap">
+      <div class="browser-frame" id="browser-frame" data-chrome-theme="dark">
+        <div class="chrome-bar">
+          <div class="traffic-lights">
+            <span class="tl tl-r"></span>
+            <span class="tl tl-y"></span>
+            <span class="tl tl-g"></span>
+          </div>
+          <div class="url-bar">
+            <span class="url-lock">🔒</span>
+            <span id="chrome-url">mail.google.com/mail/u/0/#inbox</span>
+          </div>
+        </div>
+
+        <div class="viewport" id="viewport">
+          <div class="layer layer-dark" id="layer-main"></div>
+          <div class="layer layer-light-split" id="layer-split"></div>
+          <span class="split-badge split-badge--light" id="badge-light">☀ Original Light</span>
+          <span class="split-badge split-badge--dark" id="badge-dark">☾ Darkly Suite</span>
+          <div class="split-divider" id="split-divider" style="left:50%">
+            <div class="split-knob">⇄</div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const qs = new URLSearchParams(window.location.search);
+      const state = {
+        app: qs.get('app') || 'gmail',
+        view: qs.get('view') || 'dark',          // dark | light | split
+        panel: qs.get('panel') || 'settings',    // none | settings | mini
+        mode: qs.get('mode') || 'system',        // dark | system | light | schedule | sunrise-sunset
+        preserve: qs.get('preserve') === '1',
+        splitPct: Number(qs.get('split')) || 50,
+        capture: qs.get('capture') === '1',
+      };
+
+      if (state.capture) document.body.classList.add('capture-mode');
+
+      const URLS = {
+        gmail: 'mail.google.com/mail/u/0/#inbox',
+        sheets: 'docs.google.com/spreadsheets/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs/edit',
+        docs: 'docs.google.com/document/d/195j9eDD3ccgjQRttHhJPymLJUCOUjs-jmw/edit',
+        drive: 'drive.google.com/drive/my-drive',
+      };
+
+      function brandSquircleSvg(isDark, size) {
+        const bg = isDark ? '#0a0a1a' : '#1a2d6b';
+        const c1 = isDark ? '#f5c842' : '#ffffff';
+        const c2 = isDark ? '#d4941c' : '#e0e0e0';
+        const stroke = isDark ? '#d4941c' : 'none';
+        const uid = 'g' + Math.random().toString(36).slice(2, 7);
+        return `
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="${size}" height="${size}">
+            <defs>
+              <linearGradient id="${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/>
+              </linearGradient>
+              <mask id="${uid}m">
+                <rect x="-6" y="-3" width="40" height="38" fill="white"/>
+                <circle cx="12" cy="20" r="5" fill="black"/>
+                <circle cx="14.5" cy="19" r="4.5" fill="white"/>
+                <path d="M15.5,16.0L15.9,18.6L18.5,19.0L15.9,19.4L15.5,22.0L15.1,19.4L12.5,19.0L15.1,18.6Z" fill="black"/>
+              </mask>
+            </defs>
+            <rect x="1" y="1" width="30" height="30" rx="7" fill="${bg}"/>
+            <svg viewBox="-5.25 -3 38 38" x="1" y="1" width="30" height="30">
+              <path d="M5.0,5.5L5.9,9.1L9.5,10.0L5.9,10.9L5.0,14.5L4.1,10.9L0.5,10.0L4.1,9.1Z" fill="url(#${uid})"/>
+              <rect x="19" y="4" width="3.8" height="24" rx="1.9" fill="url(#${uid})"/>
+              <circle cx="13.5" cy="20" r="8" fill="url(#${uid})" mask="url(#${uid}m)"/>
+            </svg>
+            <rect x="1.5" y="1.5" width="29" height="29" rx="6.5" fill="none" stroke="${stroke}" stroke-width="1.3"/>
+          </svg>`;
+      }
+
+      function wordmarkHtml(isDark) {
+        const c1 = isDark ? '#f5c842' : '#1a73e8';
+        const c2 = isDark ? '#d4941c' : '#1a2d6b';
+        const uid = 'w' + Math.random().toString(36).slice(2, 7);
+        return `
+          <span class="ds-wordmark">
+            <svg viewBox="0 0 32 32" width="21" height="21" style="margin-right:-3px;position:relative;top:-1px">
+              <defs>
+                <linearGradient id="${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/>
+                </linearGradient>
+                <mask id="${uid}m">
+                  <rect width="32" height="32" fill="white"/>
+                  <circle cx="12" cy="20" r="5" fill="black"/>
+                  <circle cx="14.5" cy="19" r="4.5" fill="white"/>
+                  <path d="M15.5,16.0L15.9,18.6L18.5,19.0L15.9,19.4L15.5,22.0L15.1,19.4L12.5,19.0L15.1,18.6Z" fill="black"/>
+                </mask>
+              </defs>
+              <path d="M5.0,5.5L5.9,9.1L9.5,10.0L5.9,10.9L5.0,14.5L4.1,10.9L0.5,10.0L4.1,9.1Z" fill="url(#${uid})"/>
+              <rect x="19" y="4" width="3.8" height="24" rx="1.9" fill="url(#${uid})"/>
+              <circle cx="13.5" cy="20" r="8" fill="url(#${uid})" mask="url(#${uid}m)"/>
+            </svg>
+            <span class="ds-wordmark-text">arkly</span>
+          </span>`;
+      }
+
+      function gmailLogoSvg() {
+        return `<svg width="28" height="22" viewBox="0 0 28 22" class="reinvert">
+          <path fill="#4285f4" d="M2 20h4V10.5L0 6v12a2 2 0 0 0 2 2z"/>
+          <path fill="#34a853" d="M22 20h4a2 2 0 0 0 2-2V6l-6 4.5V20z"/>
+          <path fill="#fbbc04" d="M22 2v8.5L28 6V3.5A2.5 2.5 0 0 0 24 1.5L22 2z"/>
+          <path fill="#ea4335" d="M6 10.5V2l8 6 8-6v8.5L14 16.5 6 10.5z"/>
+          <path fill="#c5221f" d="M0 3.5V6l6 4.5V2L4 1.5A2.5 2.5 0 0 0 0 3.5z"/>
+        </svg>`;
+      }
+
+      function sheetsLogoSvg() {
+        return `<svg width="26" height="28" viewBox="0 0 26 28" class="reinvert">
+          <path fill="#0f9d58" d="M4 0h13l9 9v15a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4V4a4 4 0 0 1 4-4z"/>
+          <path fill="#87ceac" d="M17 0l9 9h-6a3 3 0 0 1-3-3V0z"/>
+          <rect x="6" y="13" width="14" height="9" rx="1" fill="none" stroke="#fff" stroke-width="1.6"/>
+          <line x1="6" y1="17.5" x2="20" y2="17.5" stroke="#fff" stroke-width="1.4"/>
+          <line x1="12" y1="13" x2="12" y2="22" stroke="#fff" stroke-width="1.4"/>
+        </svg>`;
+      }
+
+      function docsLogoSvg() {
+        return `<svg width="26" height="28" viewBox="0 0 26 28" class="reinvert">
+          <path fill="#4285f4" d="M4 0h13l9 9v15a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4V4a4 4 0 0 1 4-4z"/>
+          <path fill="#a1c2fa" d="M17 0l9 9h-6a3 3 0 0 1-3-3V0z"/>
+          <line x1="6" y1="14" x2="20" y2="14" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+          <line x1="6" y1="18" x2="20" y2="18" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+          <line x1="6" y1="22" x2="15" y2="22" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>`;
+      }
+
+      function driveLogoSvg() {
+        return `<svg width="28" height="25" viewBox="0 0 87.3 78" class="reinvert">
+          <path fill="#0066da" d="M6.6 66.85l3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8H0c0 1.55.4 3.1 1.2 4.5l5.4 9.35z"/>
+          <path fill="#00ac47" d="M43.65 25L29.9 1.2c-1.35.8-2.5 1.9-3.3 3.3L1.2 48.5A9.06 9.06 0 0 0 0 53h27.5L43.65 25z"/>
+          <path fill="#ea4335" d="M73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5H59.8l5.85 11.5 7.9 12.3z"/>
+          <path fill="#00832d" d="M43.65 25L57.4 1.2C56.05.4 54.5 0 52.9 0H34.4c-1.6 0-3.15.45-4.5 1.2L43.65 25z"/>
+          <path fill="#2684fc" d="M59.8 53H27.5L13.75 76.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2L59.8 53z"/>
+          <path fill="#ffba00" d="M73.4 26.5l-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3L43.65 25 59.8 53h27.45c0-1.55-.4-3.1-1.2-4.5l-12.65-22z"/>
+        </svg>`;
+      }
+
+      function companionRailHtml(isDark) {
+        return `
+          <div class="gmail-rail">
+            <button class="ds-coin-btn reinvert" data-action="toggle-settings" title="Darkly Suite Settings">${brandSquircleSvg(isDark, 23)}</button>
+            <svg width="20" height="20" viewBox="0 0 24 24" class="reinvert"><rect x="3" y="4" width="18" height="18" rx="3" fill="#4285f4"/><rect x="6" y="9" width="12" height="10" rx="1" fill="#fff"/><text x="12" y="17" text-anchor="middle" font-size="8" font-weight="700" fill="#1a73e8">31</text></svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" class="reinvert"><rect x="3" y="3" width="18" height="18" rx="4" fill="#fbbc04"/><circle cx="12" cy="11" r="4" fill="#fff"/><rect x="10" y="16" width="4" height="2" rx="1" fill="#fff"/></svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" class="reinvert"><circle cx="12" cy="12" r="9" fill="#1a73e8"/><path d="M8 12.5l2.5 2.5L16.5 9" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" class="reinvert"><circle cx="12" cy="8.5" r="4" fill="#4285f4"/><path d="M5 19c0-3.5 3.1-5.5 7-5.5s7 2 7 5.5" fill="#4285f4"/></svg>
+            <span style="opacity:.45;font-size:18px;margin-top:4px">+</span>
+          </div>`;
+      }
+
+      const MODES = [
+        { id: 'dark', label: 'Dark', icon: '☾', desc: 'Always apply Darkly dark mode regardless of OS theme or time of day.' },
+        { id: 'system', label: 'System', icon: '🖥', desc: 'Automatically follows your macOS, Windows, or ChromeOS system appearance.' },
+        { id: 'light', label: 'Default', icon: '☀', desc: 'Uses the app’s standard light appearance. Darkly will not apply dark mode.' },
+        { id: 'schedule', label: 'Schedule', icon: '◷', desc: 'Dark mode activates automatically between your chosen daily start and end hours.' },
+        { id: 'sunrise-sunset', label: 'Sunrise/Sunset', icon: '◐', desc: 'Automatically switches themes at your local sunrise and sunset times.' },
+      ];
+
+      function renderFooterHtml() {
+        return `
+          <div class="ds-footer">
+            <a href="https://darklysuite.com/#support" target="_blank" rel="noopener noreferrer" class="ds-support-pill">
+              <span>♥</span><span>Support the developer</span>
+            </a>
+            <div class="ds-footer-links">
+              <a href="https://github.com/lucasmccomb/darkly-suite" target="_blank" rel="noopener noreferrer">Open Source</a>
+              &nbsp;&middot;&nbsp;
+              <a href="https://darklysuite.com/support" target="_blank" rel="noopener noreferrer">Help</a>
+            </div>
+          </div>`;
+      }
+
+      function renderSettingsPanelHtml(isDark, app, isSidebar) {
+        const modeObj = MODES.find(m => m.id === state.mode) || MODES[1];
+        const modesHtml = MODES.map(m => `
+          <button type="button" class="ds-mode-opt ${state.mode === m.id ? 'active' : ''}" data-set-mode="${m.id}">
+            <span class="ds-radio"></span>
+            <span>${m.icon}</span>
+            <span>${m.label}</span>
+          </button>`).join('');
+
+        let siteSectionHtml = '';
+        if (app === 'sheets') {
+          siteSectionHtml = `
+            <div class="ds-site-section">
+              <div class="ds-sec-label" style="margin-bottom:0">Sheets</div>
+              <div class="ds-site-hint">Keep spreadsheet cells in their original light appearance while the surrounding UI stays dark.</div>
+              <label class="ds-toggle-wrap" style="justify-content:space-between;width:100%" data-action="toggle-preserve">
+                <span>Preserve Grid Colors</span>
+                <button type="button" class="ds-switch ${state.preserve ? 'on' : ''}" aria-label="Preserve Grid Colors"></button>
+              </label>
+            </div>`;
+        } else if (app === 'docs') {
+          siteSectionHtml = `
+            <div class="ds-site-section">
+              <div class="ds-sec-label" style="margin-bottom:0">Docs</div>
+              <div class="ds-site-hint">Keep document pages in their original light appearance while toolbars and menus stay dark.</div>
+              <label class="ds-toggle-wrap" style="justify-content:space-between;width:100%" data-action="toggle-preserve">
+                <span>Preserve Page Colors</span>
+                <button type="button" class="ds-switch ${state.preserve ? 'on' : ''}" aria-label="Preserve Page Colors"></button>
+              </label>
+            </div>`;
+        }
+
+        let rightDetailHtml = `
+          <div class="ds-detail-icon">${modeObj.icon}</div>
+          <div class="ds-detail-title">${modeObj.label}</div>
+          <div class="ds-detail-desc">${modeObj.desc}</div>`;
+        if (state.mode === 'schedule') {
+          rightDetailHtml += `
+            <div class="ds-time-row">
+              <span class="ds-time-pill">Start: 8:00 PM</span>
+              <span class="ds-time-pill">End: 7:00 AM</span>
+            </div>`;
+        } else if (state.mode === 'sunrise-sunset') {
+          rightDetailHtml += `
+            <div class="ds-sun-grid">
+              <div class="ds-sun-col"><span class="ds-sun-lbl">Sunrise</span><span class="ds-sun-val">06:42 AM</span></div>
+              <div class="ds-sun-col"><span class="ds-sun-lbl">Sunset</span><span class="ds-sun-val">05:36 PM</span></div>
+            </div>`;
+        }
+
+        const sidebarSections = `
+          <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px">
+            <div class="ds-badge-row"><span>${state.mode === 'sunrise-sunset' ? '▾' : '›'} SUNRISE / SUNSET</span><span class="${state.mode === 'sunrise-sunset' ? 'ds-pill-active' : 'ds-pill-inactive'}">${state.mode === 'sunrise-sunset' ? 'ACTIVE' : 'INACTIVE'}</span></div>
+            ${state.mode === 'sunrise-sunset' ? `<div style="padding:4px 0 8px 10px;font-size:11.5px;opacity:.85">Sunrise <strong>06:42 AM</strong> &middot; Sunset <strong>05:36 PM</strong></div>` : ''}
+            <div class="ds-badge-row"><span>${state.mode === 'schedule' ? '▾' : '›'} SCHEDULE</span><span class="${state.mode === 'schedule' ? 'ds-pill-active' : 'ds-pill-inactive'}">${state.mode === 'schedule' ? 'ACTIVE' : 'INACTIVE'}</span></div>
+            ${state.mode === 'schedule' ? `<div style="padding:4px 0 8px 10px;font-size:11.5px;opacity:.85">Active daily <strong>8:00 PM – 7:00 AM</strong></div>` : ''}
+            <div class="ds-badge-row"><span>${state.mode === 'light' ? '▾' : '›'} DEFAULT</span><span class="${state.mode === 'light' ? 'ds-pill-active' : 'ds-pill-inactive'}">${state.mode === 'light' ? 'ACTIVE' : 'INACTIVE'}</span></div>
+          </div>`;
+
+        return `
+          <div class="ds-widget-surface ds-widget-isolate ${isDark ? 'dark-ui' : ''} ${isSidebar ? 'sidebar-mode' : ''}">
+            <div class="ds-panel-inner">
+              <div class="ds-panel-hdr">
+                <div class="ds-panel-brand">
+                  ${wordmarkHtml(isDark)}
+                  <label class="ds-toggle-wrap" data-action="toggle-theme">
+                    <span>${isDark ? 'On' : 'Off'}</span>
+                    <button type="button" class="ds-switch ${isDark ? 'on' : ''}" aria-label="Toggle Dark Mode"></button>
+                  </label>
+                </div>
+                <button type="button" class="ds-close-x" data-action="close-panel" aria-label="Close">✕</button>
+              </div>
+              ${isSidebar ? `
+                <div>
+                  <div class="ds-sec-label">Theme Mode</div>
+                  <div class="ds-modes">${modesHtml}</div>
+                  ${sidebarSections}
+                </div>
+              ` : `
+                <div class="ds-modal-grid">
+                  <div class="ds-modal-left">
+                    <div>
+                      <div class="ds-sec-label">Theme Mode</div>
+                      <div class="ds-modes">${modesHtml}</div>
+                    </div>
+                    ${siteSectionHtml}
+                  </div>
+                  <div class="ds-modal-right">${rightDetailHtml}</div>
+                </div>
+              `}
+              ${renderFooterHtml()}
+            </div>
+          </div>`;
+      }
+
+      function renderMiniPanelHtml(isDark) {
+        const items = [
+          { id: 'system', icon: '🖥', label: 'System' },
+          { id: 'dark', icon: '☾', label: 'Dark' },
+          { id: 'sunrise-sunset', icon: '◐', label: 'Sunrise/Sunset' },
+          { id: 'light', icon: '☀', label: 'Default' },
+        ];
+        return `
+          <div class="ds-widget-surface ds-widget-isolate ${isDark ? 'dark-ui' : ''}">
+            <div class="ds-panel-inner" style="padding:12px;gap:10px">
+              <div class="ds-panel-hdr" style="padding-bottom:8px">
+                <div class="ds-panel-brand">
+                  ${wordmarkHtml(isDark)}
+                  <label class="ds-toggle-wrap" data-action="toggle-theme">
+                    <span>${isDark ? 'On' : 'Off'}</span>
+                    <button type="button" class="ds-switch ${isDark ? 'on' : ''}" aria-label="Toggle Dark Mode"></button>
+                  </label>
+                </div>
+                <button type="button" class="ds-close-x" data-action="close-panel">✕</button>
+              </div>
+              <div class="ds-mini-list">
+                ${items.map(it => `
+                  <button type="button" class="ds-mini-btn ${state.mode === it.id ? 'active' : ''}" data-set-mode="${it.id}">
+                    <span>${it.icon}</span><span>${it.label}</span>
+                  </button>`).join('')}
+                <hr class="ds-mini-div"/>
+                <button type="button" class="ds-mini-btn" data-action="open-settings">
+                  <span>⚙</span><span>All Settings</span><span style="margin-left:auto;opacity:.6">›</span>
+                </button>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      /* ── App Templates ── */
+      function renderGmail(isDark, showWidgets) {
+        const emails = [
+          { unread: true, starred: true, sender: 'Elena Rostova', chip: { text: 'Engineering', bg: '#e8f0fe', fg: '#1967d2' }, subj: 'Darkly Suite v1.0 — CWS launch checklist approved', snippet: ' — Everything looks clean! Drive, Docs, Sheets, and Gmail all passed our QA sweep...', date: '10:42 AM' },
+          { unread: true, starred: false, sender: 'GitHub', chip: { text: 'GPL-3.0', bg: '#e6f4ea', fg: '#137333' }, subj: '[lucasmccomb/darkly-suite] Release v1.0.0 ready to publish', snippet: ' — 19 workspace packages green, 140+ unit tests passing, zero external trackers...', date: '9:18 AM' },
+          { unread: true, starred: true, sender: 'Marcus Vance', subj: 'Re: Filter-inversion benchmarks on 10k-row Sheets', snippet: ' — Frame times stayed under 4ms even with Preserve Grid Colors toggled on...', date: 'Yesterday' },
+          { unread: false, starred: false, sender: 'Figma', subj: 'New comment on "Darkly Suite — Brand & Store Kit"', snippet: ' — Priya left a note: The golden 3D coin icon pops nicely against dark Gmail...', date: 'Yesterday' },
+          { unread: false, starred: false, sender: 'Linear', subj: 'Cycle 14 summary — 28 issues shipped', snippet: ' — Completed Docs Preserve Page Colors, Sheets chart preservation, and Drive...', date: 'Dec 6' },
+          { unread: false, starred: true, sender: 'Cloudflare Pages', subj: 'Deployment succeeded for darklysuite.com', snippet: ' — Production deploy completed in 18s across global edge network...', date: 'Dec 6' },
+          { unread: false, starred: false, sender: 'Hannah Kim', subj: 'Coffee next Thursday after the design systems meetup?', snippet: ' — Would love to hear more about your monorepo CSS prefix loader...', date: 'Dec 5' },
+          { unread: false, starred: false, sender: 'Chrome Web Store', subj: 'Developer dashboard — extension review tips', snippet: ' — Minimum permissions and clear privacy declarations speed up review...', date: 'Dec 5' },
+          { unread: false, starred: false, sender: 'David Park', subj: 'Re: Q3 Product Roadmap & Budget Spreadsheet', snippet: ' — Updated the forecast numbers in column E and added the department chart...', date: 'Dec 4' },
+          { unread: false, starred: false, sender: 'Stripe', subj: 'Your Donation Payment Link is active', snippet: ' — Supporters can now leave voluntary tips with Apple Pay, Google Pay, or card...', date: 'Dec 4' },
+          { unread: false, starred: false, sender: 'Vercel', subj: 'Portfolio site lem.work — build succeeded', snippet: ' — Preview URL ready with updated interactive project showcase...', date: 'Dec 3' },
+          { unread: false, starred: false, sender: 'Priya Nair', subj: 'Re: Darkly V20 squircle icon export pack', snippet: ' — Exported 16px, 32px, 48px, 128px PNGs and SVG vectors for all 5 extensions...', date: 'Dec 3' },
+          { unread: false, starred: false, sender: 'GitHub Actions', subj: 'CI workflow passed on main (19/19 packages)', snippet: ' — Lint, type-check, Jest unit tests, and Webpack + Vite builds all succeeded...', date: 'Dec 2' },
+          { unread: false, starred: false, sender: 'Alex Morales', subj: 'Question about Preserve Page Colors in Google Docs', snippet: ' — Tested on a 40-page RFC in both paginated and pageless modes — super clean...', date: 'Dec 2' },
+          { unread: false, starred: false, sender: 'Samira Patel', subj: 'Welcome to the Open Source Maintainers digest', snippet: ' — Tips on growing community contributions under GNU GPL v3.0...', date: 'Dec 1' },
+          { unread: false, starred: false, sender: 'Notion', subj: 'Weekly workspace digest — 12 pages updated', snippet: ' — Engineering RFCs, Chrome Web Store submission checklist, and design specs...', date: 'Nov 30' },
+          { unread: false, starred: false, sender: 'npm', subj: 'Successfully audited 19 workspace packages', snippet: ' — Zero critical vulnerabilities found across @darkly/core and extensions...', date: 'Nov 29' },
+        ];
+
+        const sidebarOpen = showWidgets && state.panel === 'settings';
+        const miniOpen = showWidgets && state.panel === 'mini';
+
+        return `
+          <div class="gmail-app">
+            <div class="gmail-header">
+              <div class="gmail-logo">
+                <span style="font-size:18px;margin-right:4px">☰</span>
+                ${gmailLogoSvg()}
+                <span>Gmail</span>
+              </div>
+              <div class="gmail-search">
+                <span>🔍</span>
+                <span>Search mail</span>
+                <span style="margin-left:auto;opacity:.6">☰</span>
+              </div>
+              <div class="gmail-header-actions">
+                <button class="ds-coin-btn reinvert" data-action="toggle-mini" title="Darkly Suite">${brandSquircleSvg(isDark, 23)}</button>
+                <div class="icon-circle">?</div>
+                <div class="icon-circle">⚙</div>
+                <div class="icon-circle">⋮⋮⋮</div>
+                <div class="gw-avatar reinvert">L</div>
+              </div>
+            </div>
+            <div class="gmail-main">
+              <aside class="gmail-nav">
+                <div class="gmail-compose">✎ &nbsp;Compose</div>
+                <div class="gmail-nav-item active"><span>📥</span><span>Inbox</span><span class="gmail-nav-count">3</span></div>
+                <div class="gmail-nav-item"><span>☆</span><span>Starred</span></div>
+                <div class="gmail-nav-item"><span>◷</span><span>Snoozed</span></div>
+                <div class="gmail-nav-item"><span>➤</span><span>Sent</span></div>
+                <div class="gmail-nav-item"><span>📄</span><span>Drafts</span><span class="gmail-nav-count">2</span></div>
+                <div class="gmail-nav-item"><span>▾</span><span>More</span></div>
+                <div class="gmail-nav-section"><span>Labels</span><span>+</span></div>
+                <div class="gmail-nav-item"><span class="label-dot reinvert" style="background:#1a73e8"></span><span>Engineering</span></div>
+                <div class="gmail-nav-item"><span class="label-dot reinvert" style="background:#34a853"></span><span>Open Source</span></div>
+                <div class="gmail-nav-item"><span class="label-dot reinvert" style="background:#fbbc04"></span><span>Design</span></div>
+              </aside>
+              <section class="gmail-inbox-card">
+                <div class="gmail-toolbar">
+                  <span>☐ ▾</span><span>↻</span><span>⋮</span>
+                  <span style="margin-left:auto">1–11 of 48 &nbsp; ‹ &nbsp; ›</span>
+                </div>
+                <div class="gmail-tabs">
+                  <div class="gmail-tab active"><span>📥</span>Primary</div>
+                  <div class="gmail-tab"><span>🏷</span>Promotions</div>
+                  <div class="gmail-tab"><span>👥</span>Social</div>
+                  <div class="gmail-tab"><span>ℹ</span>Updates</div>
+                </div>
+                <div class="gmail-rows">
+                  ${emails.map(e => `
+                    <div class="gmail-row ${e.unread ? 'unread' : 'read'}">
+                      <span class="cb"></span>
+                      <span class="star ${e.starred ? 'on reinvert' : ''}">${e.starred ? '★' : '☆'}</span>
+                      <span class="gmail-sender">${e.sender}</span>
+                      <span class="gmail-preview">
+                        ${e.chip ? `<span class="gmail-chip reinvert" style="background:${e.chip.bg};color:${e.chip.fg}">${e.chip.text}</span>` : ''}
+                        <span class="gmail-subj">${e.subj}</span>
+                        <span class="gmail-snippet">${e.snippet}</span>
+                      </span>
+                      <span class="gmail-date">${e.date}</span>
+                    </div>`).join('')}
+                </div>
+              </section>
+              <div class="gmail-sidebar-host ${sidebarOpen ? 'open' : ''}">
+                ${sidebarOpen ? renderSettingsPanelHtml(isDark, 'gmail', true) : ''}
+              </div>
+              ${companionRailHtml(isDark)}
+            </div>
+            <div class="ds-mini-popover ${miniOpen ? 'open' : ''}">
+              ${miniOpen ? renderMiniPanelHtml(isDark) : ''}
+            </div>
+          </div>`;
+      }
+
+      function renderSheets(isDark, showWidgets) {
+        const rows = [
+          ['Engineering', 'Platform Core', 'Elena R.', '$48,000', '$45,200', '-$2,800', 'ok', 'On Track'],
+          ['Engineering', 'Browser Extensions', 'Marcus V.', '$42,000', '$39,800', '-$2,200', 'ok', 'On Track'],
+          ['Design', 'Design Systems', 'Priya N.', '$34,000', '$33,100', '-$900', 'ok', 'On Track'],
+          ['Marketing', 'Developer Relations', 'David P.', '$26,000', '$27,900', '+$1,900', 'over', 'Over Budget'],
+          ['Product', 'User Research', 'Hannah K.', '$24,000', '$22,400', '-$1,600', 'ok', 'On Track'],
+          ['Infrastructure', 'Cloudflare Edge', 'Sam T.', '$18,000', '$18,650', '+$650', 'warn', 'At Risk'],
+          ['Security', 'External Audit', 'Alex M.', '$30,000', '$28,500', '-$1,500', 'ok', 'On Track'],
+          ['Community', 'Open Source Grants', 'Jordan L.', '$15,000', '$14,200', '-$800', 'ok', 'On Track'],
+          ['Analytics', 'Telemetry & Docs', 'Taylor B.', '$19,000', '$18,100', '-$900', 'ok', 'On Track'],
+          ['QA', 'Playwright Suite', 'Morgan C.', '$22,000', '$21,400', '-$600', 'ok', 'On Track'],
+          ['Operations', 'CI/CD Runners', 'Riley J.', '$16,000', '$15,200', '-$800', 'ok', 'On Track'],
+        ];
+        const modalOpen = showWidgets && state.panel === 'settings';
+        const miniOpen = showWidgets && state.panel === 'mini';
+
+        return `
+          <div class="sheets-app">
+            <div class="editor-top">
+              ${sheetsLogoSvg()}
+              <div class="editor-title-block">
+                <div class="editor-title-row">
+                  <span class="editor-doc-title">Q3 Product Roadmap &amp; Budget</span>
+                  <span style="opacity:.6">☆ &nbsp; 📁 &nbsp; ☁</span>
+                </div>
+                <div class="editor-menus">
+                  <span>File</span><span>Edit</span><span>View</span><span>Insert</span><span>Format</span><span>Data</span><span>Tools</span><span>Extensions</span><span>Help</span>
+                </div>
+              </div>
+              <div class="editor-top-right">
+                <button class="ds-coin-btn reinvert" data-action="toggle-mini" title="Darkly Suite">${brandSquircleSvg(isDark, 23)}</button>
+                <div class="icon-circle">◷</div>
+                <div class="icon-circle">💬</div>
+                <div class="share-btn">🔒 Share</div>
+                <div class="gw-avatar reinvert">L</div>
+              </div>
+            </div>
+            <div class="editor-toolbar">
+              <span>↶</span><span>↷</span><span>🖨</span><span class="tb-sep"></span>
+              <span>100% ▾</span><span class="tb-sep"></span>
+              <span>$</span><span>%</span><span>.0</span><span>.00</span><span>123</span><span class="tb-sep"></span>
+              <span>Inter ▾</span><span class="tb-sep"></span>
+              <span>− &nbsp; 10 &nbsp; +</span><span class="tb-sep"></span>
+              <strong>B</strong><em>I</em><span style="text-decoration:line-through">S</span><span>A</span><span class="tb-sep"></span>
+              <span>⊞</span><span>≡ ▾</span><span>📊</span><span>Σ</span>
+            </div>
+            <div class="sheets-formula">
+              <div class="sheets-cell-ref">E13</div>
+              <div class="sheets-fx">fx</div>
+              <div class="sheets-formula-val">=SUM(E2:E12)</div>
+            </div>
+            <div class="sheets-body">
+              <div class="sheets-grid-wrap sheets-grid-preserve">
+                <table class="sheets-table">
+                  <thead>
+                    <tr>
+                      <th style="width:38px"></th>
+                      <th style="width:128px">A</th>
+                      <th style="width:154px">B</th>
+                      <th style="width:94px">C</th>
+                      <th style="width:102px">D</th>
+                      <th style="width:102px">E</th>
+                      <th style="width:96px">F</th>
+                      <th style="width:118px">G</th>
+                      <th>H</th>
+                      <th>I</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr class="hdr">
+                      <td class="row-num">1</td>
+                      <td>Department</td><td>Initiative</td><td>Owner</td><td class="num">Q3 Budget</td><td class="num">Q3 Actual</td><td class="num">Variance</td><td>Status</td><td></td><td></td>
+                    </tr>
+                    ${rows.map((r, i) => `
+                      <tr>
+                        <td class="row-num">${i + 2}</td>
+                        <td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td>
+                        <td class="num">${r[3]}</td><td class="num">${r[4]}</td>
+                        <td class="num" style="color:${r[6] === 'over' ? '#c5221f' : r[6] === 'warn' ? '#b06000' : '#137333'};font-weight:600">${r[5]}</td>
+                        <td><span class="pill-${r[6]}">${r[7]}</span></td>
+                        <td></td><td></td>
+                      </tr>`).join('')}
+                    <tr class="total-row">
+                      <td class="row-num">13</td>
+                      <td>TOTAL</td><td>11 Initiatives</td><td></td>
+                      <td class="num">$294,000</td>
+                      <td class="num cell-selected">$284,450</td>
+                      <td class="num" style="color:#137333">-$9,550</td>
+                      <td><span class="pill-ok">3.2% Under</span></td>
+                      <td></td><td></td>
+                    </tr>
+                    ${Array.from({length: 10}).map((_, idx) => `
+                      <tr><td class="row-num">${idx + 14}</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`).join('')}
+                  </tbody>
+                </table>
+
+                <!-- Embedded Chart (re-inverted in dark mode so colors stay accurate!) -->
+                <div class="sheets-chart-card reinvert">
+                  <div class="sheets-chart-title">Q3 Actual Spend by Team</div>
+                  <div class="sheets-chart-sub">Color-preserved chart overlay ($ thousands)</div>
+                  <svg viewBox="0 0 308 112" width="100%" height="112">
+                    <line x1="0" y1="92" x2="308" y2="92" stroke="#e1e3e1" stroke-width="1"/>
+                    <line x1="0" y1="54" x2="308" y2="54" stroke="#f1f3f4" stroke-width="1"/>
+                    <line x1="0" y1="16" x2="308" y2="16" stroke="#f1f3f4" stroke-width="1"/>
+                    <rect x="16" y="14" width="32" height="78" rx="4" fill="#4285f4"/>
+                    <rect x="66" y="34" width="32" height="58" rx="4" fill="#34a853"/>
+                    <rect x="116" y="42" width="32" height="50" rx="4" fill="#fbbc04"/>
+                    <rect x="166" y="49" width="32" height="43" rx="4" fill="#ea4335"/>
+                    <rect x="216" y="57" width="32" height="35" rx="4" fill="#8e24aa"/>
+                    <rect x="266" y="64" width="32" height="28" rx="4" fill="#00acc1"/>
+                    <g font-size="9.5" fill="#5f6368" text-anchor="middle" font-family="sans-serif">
+                      <text x="32" y="106">Eng</text><text x="82" y="106">Design</text><text x="132" y="106">Sec</text>
+                      <text x="182" y="106">Mktg</text><text x="232" y="106">Prod</text><text x="282" y="106">Infra</text>
+                    </g>
+                  </svg>
+                </div>
+              </div>
+              ${companionRailHtml(isDark)}
+            </div>
+            <div class="sheets-footer">
+              <span style="padding:0 6px">+</span>
+              <span style="padding:0 6px">☰</span>
+              <span class="sheet-tab active">Q3 Budget ▾</span>
+              <span class="sheet-tab">Headcount</span>
+              <span class="sheet-tab">Charts</span>
+            </div>
+            <div class="ds-modal-backdrop ${modalOpen ? 'open' : ''}">
+              <div class="ds-modal-card">${modalOpen ? renderSettingsPanelHtml(isDark, 'sheets', false) : ''}</div>
+            </div>
+            <div class="ds-mini-popover ${miniOpen ? 'open' : ''}">
+              ${miniOpen ? renderMiniPanelHtml(isDark) : ''}
+            </div>
+          </div>`;
+      }
+
+      function renderDocs(isDark, showWidgets) {
+        const modalOpen = showWidgets && state.panel === 'settings';
+        const miniOpen = showWidgets && state.panel === 'mini';
+
+        return `
+          <div class="docs-app">
+            <div class="editor-top">
+              ${docsLogoSvg()}
+              <div class="editor-title-block">
+                <div class="editor-title-row">
+                  <span class="editor-doc-title">Darkly Suite — Technical Architecture RFC</span>
+                  <span style="opacity:.6">☆ &nbsp; 📁 &nbsp; ☁</span>
+                </div>
+                <div class="editor-menus">
+                  <span>File</span><span>Edit</span><span>View</span><span>Insert</span><span>Format</span><span>Tools</span><span>Extensions</span><span>Help</span>
+                </div>
+              </div>
+              <div class="editor-top-right">
+                <button class="ds-coin-btn reinvert" data-action="toggle-mini" title="Darkly Suite">${brandSquircleSvg(isDark, 23)}</button>
+                <div class="icon-circle">◷</div>
+                <div class="icon-circle">💬</div>
+                <div class="share-btn">🔒 Share</div>
+                <div class="gw-avatar reinvert">L</div>
+              </div>
+            </div>
+            <div class="editor-toolbar">
+              <span>↶</span><span>↷</span><span>🖨</span><span class="tb-sep"></span>
+              <span>100% ▾</span><span class="tb-sep"></span>
+              <span>Normal text ▾</span><span class="tb-sep"></span>
+              <span>Inter ▾</span><span class="tb-sep"></span>
+              <span>− &nbsp; 11 &nbsp; +</span><span class="tb-sep"></span>
+              <strong>B</strong><em>I</em><u>U</u><span>A</span><span>🖍</span><span class="tb-sep"></span>
+              <span>🔗</span><span>💬</span><span>🖼</span><span class="tb-sep"></span>
+              <span>≡</span><span>•≡</span><span>1≡</span>
+            </div>
+            <div class="docs-ruler">
+              <div class="docs-ruler-track">
+                <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span>
+              </div>
+            </div>
+            <div class="docs-body">
+              <aside class="docs-outline">
+                <div class="docs-outline-title">Document Outline</div>
+                <div class="docs-outline-item active">Architecture RFC</div>
+                <div class="docs-outline-item docs-outline-sub">1. Overview</div>
+                <div class="docs-outline-item docs-outline-sub">2. Filter Inversion</div>
+                <div class="docs-outline-item docs-outline-sub">3. Per-App Controls</div>
+                <div class="docs-outline-item docs-outline-sub">4. Privacy Model</div>
+              </aside>
+              <div class="docs-canvas-area">
+                <article class="docs-page docs-page-preserve">
+                  <div class="docs-h1">Darkly Suite — Technical Architecture RFC</div>
+                  <div class="docs-meta">Author: Lucas McComb &middot; Status: Open Source (GNU GPL v3.0) &middot; Updated Dec 2026</div>
+
+                  <div class="docs-h2">1. Overview</div>
+                  <p class="docs-p">
+                    Darkly Suite unifies dark mode across Gmail, Google Sheets, Google Docs, and Google Drive inside a single pnpm monorepo. Shared modules live in <code>@darkly/core</code> while each host app registers a lightweight plugin handling its specific DOM and canvas architecture.<span class="collab-cursor reinvert"><span class="collab-tag">Elena R.</span></span>
+                  </p>
+
+                  <div class="docs-callout">
+                    <strong>Design Principle:</strong> Invert the entire page via GPU-accelerated CSS filters (<code>invert(1) hue-rotate(180deg)</code>), then selectively re-invert photos, charts, color pickers, collaborator cursors, and optionally the document page itself.
+                  </div>
+
+                  <div class="docs-h2">2. Per-App Engine Comparison</div>
+                  <table class="docs-table">
+                    <thead>
+                      <tr><th>Google App</th><th>Integration Layer</th><th>Special Preservation</th><th>Storage Key</th></tr>
+                    </thead>
+                    <tbody>
+                      <tr><td>Gmail</td><td>InboxSDK sidebar + toolbar</td><td>Avatars, photos, emojis</td><td><code>ds_gmail_preferences</code></td></tr>
+                      <tr><td>Sheets</td><td>Waffle grid MutationObserver</td><td>Preserve Grid Colors + charts</td><td><code>ds_sheets_preferences</code></td></tr>
+                      <tr><td>Docs</td><td>Kix canvas + light color-scheme</td><td>Preserve Page Colors + cursors</td><td><code>ds_docs_preferences</code></td></tr>
+                      <tr><td>Drive</td><td>Header FAB + icon preservation</td><td>File icons, folders, thumbnails</td><td><code>ds_drive_preferences</code></td></tr>
+                    </tbody>
+                  </table>
+
+                  <div class="docs-h2">3. Zero-Telemetry Privacy Guarantee</div>
+                  <p class="docs-p">
+                    All user preferences live locally in <code>chrome.storage.sync</code>. No document content, email text, or personal identifiers ever leave the browser.
+                  </p>
+                </article>
+                <div class="docs-comment-card reinvert">
+                  <div style="display:flex;align-items:center;gap:7px;margin-bottom:6px">
+                    <span class="gw-avatar" style="width:22px;height:22px;font-size:10px;background:#e91e63">E</span>
+                    <strong style="color:#202124">Elena Rostova</strong>
+                    <span style="margin-left:auto;color:#5f6368;font-size:10px">10:15 AM</span>
+                  </div>
+                  <p style="color:#3c4043;line-height:1.45">Love the Preserve Page Colors toggle — super crisp when reviewing print layouts at night!</p>
+                </div>
+              </div>
+              ${companionRailHtml(isDark)}
+            </div>
+            <div class="ds-modal-backdrop ${modalOpen ? 'open' : ''}">
+              <div class="ds-modal-card">${modalOpen ? renderSettingsPanelHtml(isDark, 'docs', false) : ''}</div>
+            </div>
+            <div class="ds-mini-popover ${miniOpen ? 'open' : ''}">
+              ${miniOpen ? renderMiniPanelHtml(isDark) : ''}
+            </div>
+          </div>`;
+      }
+
+      function renderDrive(isDark, showWidgets) {
+        const folders = [
+          { name: 'Product Launch', color: '#4285f4' },
+          { name: 'Design Assets', color: '#ea4335' },
+          { name: 'Q3 Financials', color: '#34a853' },
+          { name: 'Architecture Specs', color: '#fbbc04' },
+        ];
+        const files = [
+          { type: 'docs', color: '#4285f4', badge: 'D', name: 'Darkly Suite — Technical Architecture RFC', owner: 'me', mod: 'Dec 8, 2026', size: '142 KB' },
+          { type: 'sheets', color: '#0f9d58', badge: 'S', name: 'Q3 Product Roadmap & Budget', owner: 'me', mod: 'Dec 8, 2026', size: '318 KB' },
+          { type: 'slides', color: '#f4b400', badge: 'P', name: 'Open-Source Launch Deck (LinkedIn)', owner: 'Elena Rostova', mod: 'Dec 7, 2026', size: '4.8 MB' },
+          { type: 'pdf', color: '#ea4335', badge: 'PDF', name: 'Chrome Web Store Privacy & Compliance Checklist.pdf', owner: 'me', mod: 'Dec 6, 2026', size: '684 KB' },
+          { type: 'img', color: '#8e24aa', badge: 'PNG', name: 'darkly-suite-promo-tile-1400x560.png', owner: 'Priya Nair', mod: 'Dec 5, 2026', size: '1.2 MB' },
+          { type: 'docs', color: '#4285f4', badge: 'D', name: 'Portfolio Case Study — lem.work Draft', owner: 'me', mod: 'Dec 4, 2026', size: '96 KB' },
+          { type: 'sheets', color: '#0f9d58', badge: 'S', name: 'Accessibility Contrast Matrix (WCAG AA)', owner: 'Marcus Vance', mod: 'Dec 3, 2026', size: '210 KB' },
+          { type: 'slides', color: '#f4b400', badge: 'P', name: 'Monorepo Prefix System — Tech Talk Slides', owner: 'me', mod: 'Dec 2, 2026', size: '3.4 MB' },
+          { type: 'pdf', color: '#ea4335', badge: 'PDF', name: 'GNU GPL v3.0 — Open Source Licensing Notes.pdf', owner: 'me', mod: 'Dec 1, 2026', size: '245 KB' },
+          { type: 'img', color: '#8e24aa', badge: 'PNG', name: 'darkly-suite-system-map-export.png', owner: 'me', mod: 'Nov 30, 2026', size: '912 KB' },
+          { type: 'sheets', color: '#0f9d58', badge: 'S', name: 'Browser Compatibility & Performance Benchmarks', owner: 'Elena Rostova', mod: 'Nov 29, 2026', size: '184 KB' },
+        ];
+        const modalOpen = showWidgets && state.panel === 'settings';
+
+        return `
+          <div class="drive-app">
+            <div class="drive-header">
+              <div class="drive-logo">
+                ${driveLogoSvg()}
+                <span>Drive</span>
+              </div>
+              <div class="gmail-search">
+                <span>🔍</span>
+                <span>Search in Drive</span>
+                <span style="margin-left:auto;opacity:.6">☰</span>
+              </div>
+              <div class="gmail-header-actions">
+                <button class="ds-coin-btn reinvert" data-action="toggle-settings" title="Darkly Suite Settings">${brandSquircleSvg(isDark, 24)}</button>
+                <div class="icon-circle">?</div>
+                <div class="icon-circle">⚙</div>
+                <div class="icon-circle">⋮⋮⋮</div>
+                <div class="gw-avatar reinvert">L</div>
+              </div>
+            </div>
+            <div class="drive-main">
+              <aside class="drive-nav">
+                <div class="drive-new-btn"><span style="font-size:18px">+</span> New</div>
+                <div class="gmail-nav-item"><span>🏠</span><span>Home</span></div>
+                <div class="gmail-nav-item active"><span>📁</span><span>My Drive</span></div>
+                <div class="gmail-nav-item"><span>💻</span><span>Computers</span></div>
+                <div class="gmail-nav-item"><span>👥</span><span>Shared with me</span></div>
+                <div class="gmail-nav-item"><span>◷</span><span>Recent</span></div>
+                <div class="gmail-nav-item"><span>☆</span><span>Starred</span></div>
+                <div class="gmail-nav-item"><span>🗑</span><span>Trash</span></div>
+                <div class="drive-storage">
+                  <div>☁ Storage (28% full)</div>
+                  <div class="drive-bar"><div class="drive-bar-fill"></div></div>
+                  <div>4.2 GB of 15 GB used</div>
+                </div>
+              </aside>
+              <section class="drive-content">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+                  <h2 style="font-size:21px;font-weight:500">My Drive ▾</h2>
+                  <div style="display:flex;gap:10px;opacity:.7"><span>☰</span><span>ℹ</span></div>
+                </div>
+                <div class="drive-section-title">Folders</div>
+                <div class="drive-folders">
+                  ${folders.map(f => `
+                    <div class="drive-folder">
+                      <svg width="20" height="17" viewBox="0 0 24 20" class="reinvert"><path fill="${f.color}" d="M10 2H2a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h20a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H12l-2-2z"/></svg>
+                      <span>${f.name}</span>
+                    </div>`).join('')}
+                </div>
+                <div class="drive-section-title">Files</div>
+                <table class="drive-file-table">
+                  <thead>
+                    <tr><th>Name</th><th style="width:150px">Owner</th><th style="width:130px">Last modified</th><th style="width:90px">File size</th></tr>
+                  </thead>
+                  <tbody>
+                    ${files.map(f => `
+                      <tr>
+                        <td>
+                          <div class="drive-file-name">
+                            <span class="reinvert" style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:4px;background:${f.color};color:#fff;font-size:${f.badge.length > 1 ? '8px' : '11px'};font-weight:700;flex-shrink:0">${f.badge}</span>
+                            <span>${f.name}</span>
+                          </div>
+                        </td>
+                        <td style="color:#5f6368">${f.owner}</td>
+                        <td style="color:#5f6368">${f.mod}</td>
+                        <td style="color:#5f6368">${f.size}</td>
+                      </tr>`).join('')}
+                  </tbody>
+                </table>
+              </section>
+            </div>
+            <div class="ds-modal-backdrop ${modalOpen ? 'open' : ''}">
+              <div class="ds-modal-card">${modalOpen ? renderSettingsPanelHtml(isDark, 'drive', false) : ''}</div>
+            </div>
+          </div>`;
+      }
+
+      function renderApp(app, isDark, showWidgets) {
+        let inner = '';
+        if (app === 'gmail') inner = renderGmail(isDark, showWidgets);
+        else if (app === 'sheets') inner = renderSheets(isDark, showWidgets);
+        else if (app === 'docs') inner = renderDocs(isDark, showWidgets);
+        else inner = renderDrive(isDark, showWidgets);
+
+        const preserveAttr = app === 'sheets' && state.preserve
+          ? ' data-ds-grid="preserve"'
+          : app === 'docs' && state.preserve
+            ? ' data-ds-page="preserve"'
+            : '';
+
+        return `<div class="app-surface" data-darkly-theme="${isDark ? 'dark' : 'light'}"${preserveAttr}>${inner}</div>`;
+      }
+
+      function render() {
+        document.getElementById('shell-logo').innerHTML = brandSquircleSvg(true, 24);
+        document.getElementById('chrome-url').textContent = URLS[state.app] || URLS.gmail;
+
+        const isSplit = state.view === 'split';
+        const mainIsDark = state.view !== 'light';
+        document.getElementById('browser-frame').setAttribute('data-chrome-theme', mainIsDark ? 'dark' : 'light');
+
+        const layerMain = document.getElementById('layer-main');
+        const layerSplit = document.getElementById('layer-split');
+        const divider = document.getElementById('split-divider');
+        const bLight = document.getElementById('badge-light');
+        const bDark = document.getElementById('badge-dark');
+
+        layerMain.innerHTML = renderApp(state.app, mainIsDark, !isSplit);
+
+        if (isSplit) {
+          layerSplit.style.display = 'block';
+          layerSplit.innerHTML = renderApp(state.app, false, false);
+          layerSplit.style.clipPath = `inset(0 ${100 - state.splitPct}% 0 0)`;
+          divider.style.left = state.splitPct + '%';
+          divider.classList.add('visible');
+          bLight.classList.add('visible');
+          bDark.classList.add('visible');
+        } else {
+          layerSplit.style.display = 'none';
+          layerSplit.innerHTML = '';
+          divider.classList.remove('visible');
+          bLight.classList.remove('visible');
+          bDark.classList.remove('visible');
+        }
+
+        // Sync active shell buttons
+        document.querySelectorAll('#app-switcher .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.app === state.app));
+        document.querySelectorAll('#view-switcher .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.view === state.view));
+        document.querySelectorAll('#panel-switcher .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.panel === state.panel));
+      }
+
+      // Wire shell controls
+      document.getElementById('app-switcher').addEventListener('click', e => {
+        const btn = e.target.closest('[data-app]');
+        if (!btn) return;
+        state.app = btn.dataset.app;
+        render();
+      });
+      document.getElementById('view-switcher').addEventListener('click', e => {
+        const btn = e.target.closest('[data-view]');
+        if (!btn) return;
+        state.view = btn.dataset.view;
+        render();
+      });
+      document.getElementById('panel-switcher').addEventListener('click', e => {
+        const btn = e.target.closest('[data-panel]');
+        if (!btn) return;
+        state.panel = btn.dataset.panel;
+        if (state.view === 'split' && state.panel !== 'none') state.view = 'dark';
+        render();
+      });
+
+      // Wire interactive clicks inside the simulated Google app & Darkly widgets
+      document.getElementById('viewport').addEventListener('click', e => {
+        const modeBtn = e.target.closest('[data-set-mode]');
+        if (modeBtn) {
+          state.mode = modeBtn.dataset.setMode;
+          if (state.mode === 'light') state.view = 'light';
+          else if (state.view === 'light') state.view = 'dark';
+          render();
+          return;
+        }
+        const actEl = e.target.closest('[data-action]');
+        if (!actEl) return;
+        const act = actEl.dataset.action;
+        if (act === 'toggle-theme') {
+          state.view = state.view === 'dark' ? 'light' : 'dark';
+          render();
+        } else if (act === 'toggle-preserve') {
+          state.preserve = !state.preserve;
+          render();
+        } else if (act === 'close-panel') {
+          state.panel = 'none';
+          render();
+        } else if (act === 'open-settings') {
+          state.panel = 'settings';
+          render();
+        } else if (act === 'toggle-settings') {
+          state.panel = state.panel === 'settings' ? 'none' : 'settings';
+          if (state.view === 'split') state.view = 'dark';
+          render();
+        } else if (act === 'toggle-mini') {
+          state.panel = state.panel === 'mini' ? 'none' : 'mini';
+          if (state.view === 'split') state.view = 'dark';
+          render();
+        }
+      });
+
+      // Draggable split slider
+      const divider = document.getElementById('split-divider');
+      const vp = document.getElementById('viewport');
+      let dragging = false;
+      divider.addEventListener('pointerdown', () => { dragging = true; });
+      window.addEventListener('pointerup', () => { dragging = false; });
+      window.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        const rect = vp.getBoundingClientRect();
+        const pct = Math.max(10, Math.min(90, ((e.clientX - rect.left) / rect.width) * 100));
+        state.splitPct = pct;
+        divider.style.left = pct + '%';
+        document.getElementById('layer-split').style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

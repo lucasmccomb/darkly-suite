@@ -7,8 +7,6 @@ export { ModeDetailPanel } from './ModeDetailPanel';
 export { DefaultConfig } from './DefaultConfig';
 export { ScheduleConfig } from './ScheduleConfig';
 export { SunriseSunsetConfig } from './SunriseSunsetConfig';
-export { Paywall } from './Paywall';
-export { UpgradeBanner } from './UpgradeBanner';
 
 // Shared components
-export { ActionButton, Toggle, Slider, TimeRangePicker, CollapsibleSection, ProBadge, Wordmark } from './shared';
+export { ActionButton, Toggle, Slider, TimeRangePicker, CollapsibleSection, SettingsFooter, Wordmark } from './shared';

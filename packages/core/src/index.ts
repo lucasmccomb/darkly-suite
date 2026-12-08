@@ -4,7 +4,6 @@
 export type {
   SiteId,
   ProductId,
-  Plan,
   PageContext,
   ProductConfig,
   ToolbarButtonOpts,
@@ -12,6 +11,7 @@ export type {
   KeyboardShortcutHandlers,
   SitePlugin,
 } from './config';
+export { REPO_URL, DONATE_URL } from './config';
 
 // Theme engine
 export { ThemeEngine } from './theme/engine';
@@ -33,13 +33,6 @@ export type {
 export { DEFAULT_PREFERENCES } from './storage/types';
 export { createPreferencesManager } from './storage/preferences';
 export type { PreferencesManager } from './storage/preferences';
-
-// Payment
-export { createPaymentClient } from './payment/client';
-export type { PaymentClient, PriceInfo } from './payment/client';
-export { isPro, canUseFeature, gateProAction } from './payment/gates';
-export { createCheckoutPoller } from './payment/checkout-poller';
-export type { CheckoutPoller } from './payment/checkout-poller';
 
 // Geo
 export { getSunTimes } from './geo/sun-times';
@@ -102,13 +95,11 @@ export {
   DefaultConfig,
   ScheduleConfig as ScheduleConfigComponent,
   SunriseSunsetConfig as SunriseSunsetConfigComponent,
-  Paywall,
-  UpgradeBanner,
   ActionButton,
   Toggle,
   Slider,
   TimeRangePicker,
   CollapsibleSection,
-  ProBadge,
+  SettingsFooter,
   Wordmark,
 } from './ui';

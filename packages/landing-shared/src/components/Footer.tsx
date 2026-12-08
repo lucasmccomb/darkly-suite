@@ -59,7 +59,7 @@ export function Footer({
           </div>
         )}
         <div className="footer-bottom">
-          <span className="footer-copyright">&copy; {new Date().getFullYear()} {copyrightName}. All rights reserved.</span>
+          <span className="footer-copyright">&copy; {new Date().getFullYear()} {copyrightName}. Open source under GNU GPL v3.0.</span>
           <span className="footer-trademark">{trademarkText}</span>
         </div>
       </div>

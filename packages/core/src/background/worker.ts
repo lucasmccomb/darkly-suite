@@ -1,6 +1,4 @@
 import type { ProductConfig } from '../config';
-import { createPaymentClient } from '../payment/client';
-import { createCheckoutPoller } from '../payment/checkout-poller';
 import { createPreferencesManager } from '../storage/preferences';
 import { getSunTimes } from '../geo/sun-times';
 import { shouldBeDark as isInScheduleRange } from '../theme/scheduler';
@@ -12,16 +10,24 @@ function isDarkBySunTimes(sunrise: Date, sunset: Date): boolean {
   return now < sunrise || now >= sunset;
 }
 
+function isSafeHttpsUrl(url: unknown): url is string {
+  if (typeof url !== 'string') return false;
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Handlers exposed by a site worker. Used by the bundle to build a single
  * unified message listener instead of registering N separate listeners.
  */
 export interface SiteWorkerHandlers {
   readonly config: ProductConfig;
-  getToken(): Promise<string>;
   getScheduleStatus(): Promise<{ shouldBeDark: boolean }>;
   getSunTimes(lat: number, lng: number): Promise<SunTimes | null>;
-  getProStatus(): Promise<{ paid: boolean }>;
   getLocation(): Promise<{ lat: number; lng: number } | { error: string }>;
   handleAlarm(): Promise<void>;
   setupAlarm(): Promise<void>;
@@ -38,22 +44,14 @@ function sunCacheKeyFrom(storageKey: string): string {
 
 /**
  * Creates a site worker that exposes handler functions without registering
- * any Chrome event listeners. Sets up payment init and prefs.onChange
- * (both correctly scoped by their respective storage keys).
+ * any Chrome event listeners.
  *
  * Used by the bundle's background.ts to avoid duplicate listeners.
  * Standalone extensions should use createBackgroundWorker() instead.
  */
 export function createSiteWorker(config: ProductConfig): SiteWorkerHandlers {
-  const payment = createPaymentClient(config);
   const prefs = createPreferencesManager(config);
   const sunCacheKey = sunCacheKeyFrom(config.storageKey);
-
-  // Fire-and-forget token bootstrap — log failures instead of leaving an
-  // unhandled rejection in the service worker.
-  payment.initPayment().catch((err) => {
-    console.warn(`[${config.productName}] Failed to initialize payment token:`, err);
-  });
 
   async function getScheduleStatus(): Promise<{ shouldBeDark: boolean }> {
     const current = await prefs.load();
@@ -167,15 +165,6 @@ export function createSiteWorker(config: ProductConfig): SiteWorkerHandlers {
     await notifyContentScripts(status.shouldBeDark);
   }
 
-  async function getProStatus(): Promise<{ paid: boolean }> {
-    try {
-      const paid = await payment.isPro();
-      return { paid };
-    } catch {
-      return { paid: false };
-    }
-  }
-
   async function getSunTimesHandler(lat: number, lng: number): Promise<SunTimes | null> {
     return getSunTimes(lat, lng, sunCacheKey);
   }
@@ -193,10 +182,8 @@ export function createSiteWorker(config: ProductConfig): SiteWorkerHandlers {
 
   return {
     config,
-    getToken: () => payment.getToken(),
     getScheduleStatus,
     getSunTimes: getSunTimesHandler,
-    getProStatus,
     getLocation,
     handleAlarm,
     setupAlarm,
@@ -212,14 +199,10 @@ export function createSiteWorker(config: ProductConfig): SiteWorkerHandlers {
  */
 export function createBackgroundWorker(config: ProductConfig): void {
   const worker = createSiteWorker(config);
-  const checkoutPoller = createCheckoutPoller(config);
 
   chrome.alarms.onAlarm.addListener(async (alarm) => {
     if (alarm.name === config.alarmName) {
       await worker.handleAlarm();
-    }
-    if (alarm.name === checkoutPoller.alarmName) {
-      await checkoutPoller.handleAlarm();
     }
   });
 
@@ -255,14 +238,6 @@ export function createBackgroundWorker(config: ProductConfig): void {
       return true;
     }
 
-    if (message.type === 'getProStatus') {
-      worker.getProStatus().then(sendResponse).catch((err) => {
-        console.warn(`[${config.productName}] getProStatus failed:`, err);
-        sendResponse({ paid: false });
-      });
-      return true;
-    }
-
     if (message.type === 'getLocation') {
       worker.getLocation().then(sendResponse).catch((err) => {
         console.warn(`[${config.productName}] getLocation failed:`, err);
@@ -272,36 +247,10 @@ export function createBackgroundWorker(config: ProductConfig): void {
     }
 
     if (message.type === 'openTab') {
-      chrome.tabs.create({ url: message.url });
+      if (isSafeHttpsUrl(message.url)) {
+        chrome.tabs.create({ url: message.url });
+      }
       return false;
-    }
-
-    if (message.type === 'checkoutStarted') {
-      checkoutPoller.start().catch((err) => {
-        console.warn(`[${config.productName}] Failed to start checkout poller:`, err);
-      });
-      return false;
-    }
-
-    // Landing bridge content script requests — the content script on
-    // landing pages uses these to hand off the extension's token for
-    // checkout and to notify the extension when payment completes.
-    if (message.type === 'getToken') {
-      worker.getToken().then((token) => {
-        sendResponse({ token, productId: config.productId });
-      }).catch((err) => {
-        console.warn(`[${config.productName}] getToken failed:`, err);
-        sendResponse({ token: null, productId: config.productId });
-      });
-      return true;
-    }
-
-    if (message.type === 'checkoutComplete') {
-      checkoutPoller.start().catch((err) => {
-        console.warn(`[${config.productName}] Failed to start checkout poller:`, err);
-      });
-      sendResponse({ ok: true });
-      return true;
     }
 
     return false;
@@ -312,24 +261,6 @@ export function createBackgroundWorker(config: ProductConfig): void {
       console.log(`[${config.productName}] Extension installed:`, details.reason);
     }
     if (details.reason === 'install') {
-      if (typeof __DEV_MODE__ === 'undefined' || !__DEV_MODE__) {
-        // Use worker.getToken() instead of raw storage read to avoid race
-        // condition with initPayment() (which is fire-and-forget async).
-        const token = await worker.getToken();
-
-        const params = new URLSearchParams();
-        if (token) params.set('token', token);
-        const qs = params.toString();
-        const subscribeUrl = `${config.siteBase}/subscribe${qs ? `?${qs}` : ''}`;
-        chrome.tabs.create({ url: subscribeUrl });
-
-        // Start checkout poller immediately — the user is being directed to the
-        // subscribe page, so payment may complete soon. Without this, the poller
-        // only starts when subscribing from the in-app paywall (checkoutStarted).
-        checkoutPoller.start().catch((err) => {
-          console.warn(`[${config.productName}] Failed to start checkout poller:`, err);
-        });
-      }
       await worker.setupAlarm();
     }
   });

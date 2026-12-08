@@ -1,10 +1,7 @@
-1. Install and open mail.google.com
-2. Click the Darkly toolbar icon for the upgrade prompt
-3. Select the Lifetime plan, click Subscribe Now
-4. Enter promo code CWSREVIEWSUITE2026 at checkout
-5. Total is $0.00; no card requested. Complete checkout.
-6. In Gmail, click Darkly to toggle dark mode
-7. Open docs.google.com/spreadsheets, verify dark mode
-8. Open docs.google.com/document, verify dark mode
-9. Open drive.google.com, verify dark mode
-10. Settings and license persist across all four apps
+No account, sign-in, or payment is required — Darkly Suite is 100% free and open source (GPL-3.0).
+
+1. Install and open mail.google.com (refresh if already open)
+2. Click the Darkly icon in Gmail's toolbar to toggle dark mode or open the settings sidebar
+3. Open docs.google.com/spreadsheets and click the Darkly icon (test Preserve Grid Colors)
+4. Open docs.google.com/document and click the Darkly icon (test Preserve Page Colors)
+5. Open drive.google.com and click the Darkly header icon

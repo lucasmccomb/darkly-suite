@@ -68,31 +68,35 @@
   filter: invert(1) hue-rotate(180deg) !important;
 }
 
-/* ============================================================
- * 6. Chart re-inversion -- inline charts in the grid
- * ============================================================ */
-
-[data-darkly-theme="dark"][data-darkly-grid="preserve"] .overlay-widget-host canvas {
-  filter: invert(1) hue-rotate(180deg) !important;
+/* Prevent triple inversion of images inside re-inverted extension UI */
+[data-darkly-theme="dark"] .darkly-settings-container img,
+[data-darkly-theme="dark"] .darkly-mini-panel img {
+  filter: none !important;
 }
 
+/* ============================================================
+ * 6. Chart re-inversion -- keep embedded charts in original colors
+ * ============================================================ */
+
+[data-darkly-theme="dark"] .overlay-widget-host canvas,
 [data-darkly-theme="dark"] .chart-editor-preview canvas {
   filter: invert(1) hue-rotate(180deg) !important;
 }
 
 /* ============================================================
  * 7. Scrollbar styling for dark mode
+ * Colors are PRE-INVERTED because the body filter inverts them.
  * ============================================================ */
 
 [data-darkly-theme="dark"] ::-webkit-scrollbar {
-  background: #1a1a2e;
+  background: #ffffff;
 }
 
 [data-darkly-theme="dark"] ::-webkit-scrollbar-thumb {
-  background: #44446a;
+  background: #bbbbbb;
   border-radius: 4px;
 }
 
 [data-darkly-theme="dark"] ::-webkit-scrollbar-thumb:hover {
-  background: #5a5a8a;
+  background: #999999;
 }

@@ -1,7 +1,6 @@
 import React from 'react';
 import { createRoot, Root } from 'react-dom/client';
 import type { ProductConfig } from '../config';
-import type { PriceInfo } from '../payment/client';
 import { SettingsPanel } from '../ui/SettingsPanel';
 import { MiniControlPanel } from '../ui/MiniControlPanel';
 import { DarklyProvider } from '../context';
@@ -18,16 +17,8 @@ export interface PanelHandle {
 export function createSettingsModal(
   config: ProductConfig,
   options: {
-    isPro: boolean;
-    plan?: string;
-    subscriptionStatus?: string;
-    cancelAt?: string;
-    prices?: PriceInfo;
-    onUpgrade: (plan?: 'monthly' | 'yearly' | 'lifetime') => void;
-    onRestorePurchase?: () => void;
-    onManageSubscription?: () => void;
     renderProductSection?: React.ReactNode;
-  },
+  } = {},
 ): PanelHandle {
   const p = config.prefix;
   let backdrop: HTMLDivElement | null = null;
@@ -58,14 +49,6 @@ export function createSettingsModal(
     root.render(
       <DarklyProvider config={config}>
         <SettingsPanel
-          isPro={options.isPro}
-          plan={options.plan}
-          subscriptionStatus={options.subscriptionStatus}
-          cancelAt={options.cancelAt}
-          prices={options.prices}
-          onUpgrade={options.onUpgrade}
-          onRestorePurchase={options.onRestorePurchase}
-          onManageSubscription={options.onManageSubscription}
           onClose={() => handle.hide()}
           renderProductSection={options.renderProductSection}
         />
@@ -119,10 +102,7 @@ export function createSettingsModal(
 export function createMiniPanel(
   config: ProductConfig,
   options: {
-    isPro: boolean;
-    prices?: PriceInfo;
     onAllSettings: () => void;
-    onUpgrade: () => void;
   },
 ): PanelHandle {
   const p = config.prefix;
@@ -146,10 +126,7 @@ export function createMiniPanel(
     root.render(
       <DarklyProvider config={config}>
         <MiniControlPanel
-          isPro={options.isPro}
-          prices={options.prices}
           onAllSettings={options.onAllSettings}
-          onUpgrade={options.onUpgrade}
           onClose={() => handle.hide()}
         />
       </DarklyProvider>,

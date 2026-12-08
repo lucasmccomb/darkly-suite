@@ -1,7 +1,5 @@
-import type { PricingTier, ComparisonFeature } from '@darkly/landing-shared'
-
-export const CHECKOUT_API_URL = '/api/checkout'
-export const AUTH_API_URL = '/api/auth/start'
+import type { ComparisonFeature } from '@darkly/landing-shared'
+import { REPO_URL } from '@darkly/landing-shared'
 
 /**
  * Chrome Web Store listing URLs.
@@ -20,84 +18,23 @@ export const NAV_LINKS = [
   { to: '/gmail', label: 'Gmail' },
   { to: '/sheets', label: 'Sheets' },
   { to: '/docs', label: 'Docs' },
-  { to: '/suite', label: 'Bundle' },
+  { to: '/suite', label: 'Suite' },
   { to: '/setup', label: 'Setup' },
-  { to: '/#pricing', label: 'Pricing' },
+  { to: '/#support', label: 'Donate' },
   { to: '/privacy', label: 'Privacy' },
-  { to: '/account', label: 'Account' },
+  { to: REPO_URL, label: 'GitHub', external: true },
 ]
 
-export const NAV_CTA = { to: '/suite', label: 'Get the Suite' }
+export const NAV_CTA = { to: '/#support', label: 'Get Free' }
 
 export const FOOTER_LINKS = [
   { to: '/gmail', label: 'Gmail' },
   { to: '/sheets', label: 'Sheets' },
   { to: '/docs', label: 'Docs' },
-  { to: '/suite', label: 'Bundle' },
+  { to: '/suite', label: 'Suite' },
   { to: '/privacy', label: 'Privacy Policy' },
   { to: '/support', label: 'Support' },
-]
-
-export const individualTiers = (product: string): PricingTier[] => [
-  {
-    plan: 'Monthly',
-    price: '$0.99',
-    period: '/mo',
-    subtitle: 'Cancel anytime',
-    highlighted: false,
-    cta: 'Subscribe',
-    link: STORE_URLS[product] ?? `/${product}`,
-  },
-  {
-    plan: 'Yearly',
-    price: '$5.99',
-    period: '/yr',
-    subtitle: 'Save 50%',
-    highlighted: true,
-    badge: 'Best Value',
-    cta: 'Subscribe',
-    link: STORE_URLS[product] ?? `/${product}`,
-  },
-  {
-    plan: 'Lifetime',
-    price: '$9.99',
-    period: '',
-    subtitle: 'One-time payment',
-    highlighted: false,
-    cta: 'One-time payment',
-    link: STORE_URLS[product] ?? `/${product}`,
-  },
-]
-
-export const bundleTiers: PricingTier[] = [
-  {
-    plan: 'Monthly',
-    price: '$1.99',
-    period: '/mo',
-    subtitle: 'Cancel anytime',
-    highlighted: false,
-    cta: 'Subscribe',
-    link: STORE_URLS.suite,
-  },
-  {
-    plan: 'Yearly',
-    price: '$9.99',
-    period: '/yr',
-    subtitle: 'Save 58%',
-    highlighted: true,
-    badge: 'Best Value',
-    cta: 'Subscribe',
-    link: STORE_URLS.suite,
-  },
-  {
-    plan: 'Lifetime',
-    price: '$19.99',
-    period: '',
-    subtitle: 'One-time payment',
-    highlighted: false,
-    cta: 'One-time payment',
-    link: STORE_URLS.suite,
-  },
+  { to: REPO_URL, label: 'GitHub', external: true },
 ]
 
 export const COMPARISON_FEATURES: ComparisonFeature[] = [
@@ -110,17 +47,18 @@ export const COMPARISON_FEATURES: ComparisonFeature[] = [
   { name: 'Sunrise/sunset scheduling', gmail: true, sheets: true, docs: true, suite: true },
   { name: 'Syncs across computers', gmail: true, sheets: true, docs: true, suite: true },
   { name: 'Preserve Grid Colors', gmail: false, sheets: true, docs: false, suite: true },
+  { name: 'Preserve Page Colors', gmail: false, sheets: false, docs: true, suite: true },
   { name: 'In-app settings panel', gmail: true, sheets: true, docs: true, suite: true },
-  { name: 'Priority email support', gmail: true, sheets: true, docs: true, suite: true },
+  { name: 'Free & open source (GPL-3.0)', gmail: true, sheets: true, docs: true, suite: true },
 ]
 
 export const DEFAULT_FEATURES = [
   'Dark mode for Gmail, Sheets, Docs, and Drive',
   'OS dark mode detection',
-  'Manual toggle',
+  'Instant manual toggle & keyboard shortcuts',
   'Time-based scheduling',
   'Sunrise/sunset scheduling',
-  'Syncs across computers',
-  'In-app settings panel',
-  'Priority email support',
+  'Preserve Grid Colors (Sheets) & Preserve Page Colors (Docs)',
+  'Syncs preferences across Chrome browsers',
+  '100% free & open source (GPL-3.0) — zero tracking',
 ]

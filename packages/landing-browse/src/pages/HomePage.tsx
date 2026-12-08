@@ -1,9 +1,8 @@
-import { useCallback } from 'react'
 import { Globe, Palette, Brain, PanelRight, Monitor, Sunset, Clock, Settings } from 'lucide-react'
-import { Nav, Hero, Features, Pricing, FAQ, Footer, buildCheckoutUrl, getOrCreateToken, useExtensionToken } from '@darkly/landing-shared'
+import { Nav, Hero, Features, OpenSourceSupport, FAQ, Footer } from '@darkly/landing-shared'
 import {
-  NAV_LINKS, NAV_CTA, FOOTER_LINKS, SITE_NAME, STORE_URL, CHECKOUT_API_URL,
-  BROWSE_FEATURES, BROWSE_FAQ, individualTiers,
+  NAV_LINKS, NAV_CTA, FOOTER_LINKS, SITE_NAME, STORE_URL,
+  BROWSE_FEATURES, BROWSE_FAQ,
 } from '../config.ts'
 
 const browseFeatureItems = [
@@ -23,13 +22,13 @@ const browseFeatureItems = [
     icon: <Globe size={28} color="#6c5ce7" strokeWidth={1.8} />,
     iconClass: 'feature-icon--schedule',
     title: 'Per-Site Memory',
-    description: 'Remembers your preferred theme for each website. Your favorite news site gets Nord while your email stays Solarized.',
+    description: 'Remembers your preferred theme for each website.',
   },
   {
     icon: <PanelRight size={28} color="#81c995" strokeWidth={1.8} />,
     iconClass: 'feature-icon--settings',
     title: 'Side Panel Settings',
-    description: 'Configure everything from Chrome\'s built-in Side Panel. Quick access to presets, scheduling, and per-site controls without leaving the page.',
+    description: "Configure everything from Chrome's built-in Side Panel without leaving the page.",
   },
 ]
 
@@ -38,44 +37,37 @@ const schedulingFeatureItems = [
     icon: <Monitor size={28} color="#8ab4f8" strokeWidth={1.8} />,
     iconClass: 'feature-icon--sync',
     title: 'OS Theme Sync',
-    description: 'Automatically follows your device\'s dark mode setting. Toggle dark mode on your system and every website follows instantly.',
+    description: "Automatically follows your device's dark mode setting.",
   },
   {
     icon: <Sunset size={28} color="#f28b82" strokeWidth={1.8} />,
     iconClass: 'feature-icon--sunset',
     title: 'Sunset Scheduling',
-    description: 'Dark mode activates at sunset, light mode returns at sunrise. Uses your location to calculate the exact times each day.',
+    description: 'Dark mode activates at sunset and returns to light at sunrise.',
   },
   {
     icon: <Clock size={28} color="#6c5ce7" strokeWidth={1.8} />,
     iconClass: 'feature-icon--schedule',
     title: 'Schedule Mode',
-    description: 'Set a daily dark mode schedule. Handles midnight wrapping automatically so you never have to think about it.',
+    description: 'Set a daily dark mode schedule with automatic midnight wrapping.',
   },
   {
     icon: <Settings size={28} color="#81c995" strokeWidth={1.8} />,
     iconClass: 'feature-icon--settings',
     title: 'Zero Telemetry',
-    description: 'All settings stay on your device using Chrome\'s built-in storage. No analytics, no tracking, no accounts. Your browsing is your business.',
+    description: "All settings stay on your device using Chrome's built-in storage. No analytics, no tracking, no accounts.",
   },
 ]
 
 export function HomePage() {
-  const extensionToken = useExtensionToken('browse')
-
-  const handleCheckout = useCallback((product: string, plan: string) => {
-    const token = getOrCreateToken(null, extensionToken)
-    window.location.href = buildCheckoutUrl(CHECKOUT_API_URL, product, plan, token)
-  }, [extensionToken])
-
   return (
     <>
       <Nav links={NAV_LINKS} cta={NAV_CTA} />
       <Hero
         title="Dark mode that<br />looks good"
-        subtitle="Beautiful dark mode for every website. Curated presets, per-site memory, smart detection, and automatic scheduling."
-        ctaText="Get Browse Darkly"
-        ctaLink="#pricing"
+        subtitle="Free, open-source dark mode for every website. Curated presets, per-site memory, smart detection, and automatic scheduling."
+        ctaText="Get Browse Darkly — Free"
+        ctaLink="#support"
         icon={<Globe size={48} color="#8ab4f8" strokeWidth={1.5} />}
       />
       <Features
@@ -88,12 +80,10 @@ export function HomePage() {
         sectionTitle="Adapts to your rhythm"
         sectionSubtitle="Set it once and forget it. Browse Darkly follows your schedule, your OS, or the sun."
       />
-      <Pricing
-        product="browse"
+      <OpenSourceSupport
+        productName="Browse Darkly"
+        storeUrl={STORE_URL}
         features={BROWSE_FEATURES}
-        individualTiers={individualTiers}
-        storeUrls={{ browse: STORE_URL }}
-        onCheckout={handleCheckout}
       />
       <FAQ items={BROWSE_FAQ} />
       <Footer

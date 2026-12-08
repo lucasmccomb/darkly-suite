@@ -1,77 +1,36 @@
 # Chrome Web Store Submission Process
 
-Step-by-step process for submitting a Darkly extension to the Chrome Web Store.
-Derived from the Gmail Darkly submission (2026-02-19).
+Steps to submit a Darkly extension to the Chrome Web Store. All extensions are free and open source (GPL-3.0-or-later). There is no paywall, license check, or in-app purchase.
+Derived from the Gmail Darkly submission (2026-02-19), updated for the free release.
 
 ---
 
 ## Prerequisites
 
-Before starting, verify:
-
-- [ ] **Landing page deployed** — product-specific site live with `/privacy` page
-- [ ] **Payment API live** — `darklysuite.com/api/status/{token}?product={product}` returns `{"paid":false}`
-- [ ] **Stripe configured** — products and prices set up for this product (monthly/yearly/lifetime)
-- [ ] **E2E testing complete** — run the test plan in `packages/{extension}/store-assets/e2e-test-plan.md`
-- [ ] **Store assets ready** — screenshots (1280x800), store icon (128x128), optional promo tile (440x280)
+- [ ] **Landing page deployed** — `https://darklysuite.com/privacy` returns the privacy page
+- [ ] **Tests pass** — `pnpm -r lint && pnpm -r type-check && pnpm -r test && pnpm -r build`
+- [ ] **Manual smoke test** — load `packages/{extension}/dist/` in `chrome://extensions` and follow `packages/{extension}/store-assets/e2e-test-plan.md`
+- [ ] **Store assets ready** — see Step 1
 
 ---
 
 ## Step 1: Prepare Store Assets
 
-Create `packages/{extension}/store-assets/` with these files:
+`packages/{extension}/store-assets/` is the source of truth for every form field. Copy from these files; do not restate their contents elsewhere.
 
 | File | Purpose |
 |------|---------|
-| `listing.md` | Extension name, short description, detailed description, category |
-| `permission-justifications.md` | Justification for each manifest permission |
-| `privacy-declarations.md` | Data usage, single purpose, remote code declarations |
-| `distribution.md` | Visibility, regions, pricing model |
-| `description.txt` | Plain text description for copy-pasting (no markdown formatting) |
-| `privacy-form.txt` | All privacy tab fields in plain text for copy-pasting |
-| `test-instructions.txt` | Reviewer test instructions (max 500 characters) |
+| `listing.md` | Name, short description, category |
+| `description.txt` | Plain-text description to paste |
+| `permission-justifications.md` | Justification per manifest permission |
+| `privacy-declarations.md` | Data usage, single purpose, remote code |
+| `privacy-form.txt` | Privacy tab fields to paste |
+| `distribution.md` | Visibility, regions, pricing |
+| `test-instructions.txt` | Reviewer instructions (max 500 characters) |
+| `e2e-test-plan.md` | Manual test plan |
+| `screenshots/`, `promo-tile-440x280.png`, `marquee-promo-1400x560.png` | Images (Suite) |
 
-### Description guidelines
-- Focus on what the extension does and why users should install it
-- Include sections: features list, how it works, privacy note, support contact
-- Max 16,000 characters
-
-### Permission justifications
-Write a justification for each permission in `manifest.json`. Be specific about why each permission is needed for the extension's single purpose. Vague justifications will be rejected.
-
-### Test instructions
-- Max 500 characters
-- Include a promo code for free access (see Step 2)
-- Include test card number (`4242 4242 4242 4242`) — Stripe requires a card even with 100% off promo codes on subscriptions (coupon is `duration: once`, so future billing needs a payment method)
-- Describe the actual UI flow accurately — test the extension yourself first and write instructions that match the real behavior
-- You can edit test instructions after submission without resubmitting
-
----
-
-## Step 2: Create Reviewer Promo Code
-
-Create a Stripe coupon and promo code so the reviewer can test paid features:
-
-```bash
-# Create 100% off coupon (single use)
-stripe coupons create \
-  --percent-off=100 \
-  --duration=once \
-  --name="CWS Reviewer - {Product} Free" \
-  --max-redemptions=1
-
-# Create promo code from the coupon
-stripe post /v1/promotion_codes \
-  -d "promotion[type]=coupon" \
-  -d "promotion[coupon]={COUPON_ID}" \
-  -d code=CWSREVIEW{PRODUCT}2026 \
-  -d max_redemptions=1
-```
-
-**Important:**
-- If Stripe is in test mode during submission, recreate the promo code in live mode before publishing.
-- The coupon is `duration: once` on subscriptions, so Stripe will still require a payment method. Test instructions must include the test card number (`4242 4242 4242 4242`).
-- Also create a second promo code for your own testing (e.g., `DARKLYTEST{PRODUCT}2026`).
+Write each permission justification specifically. Vague justifications get rejected. Test instructions need no account, promo code, or card: the extension is free. Describe the real UI flow, and you can edit the instructions after submission without resubmitting.
 
 ---
 
@@ -91,7 +50,7 @@ If the script reports "No release tag found", see [Post-Submission Tagging](#pos
 
 ## Step 4: Bump Version
 
-Bump the version in `manifest.json` before building:
+Bump the version in `manifest.json` before building. Keep `package.json` at the same version:
 
 ```bash
 ./scripts/release-bump.sh {extension} patch   # 1.0.1 → 1.0.2
@@ -103,22 +62,23 @@ Commit the version bump before building.
 
 ---
 
-## Step 5: Build Production Zip
+## Step 5: Package the Zip
 
 ```bash
-pnpm --filter {extension} build
-cd packages/{extension}/dist && zip -r ../{extension}.zip .
+./scripts/package-extension.sh {extension}
 ```
 
-Verify the zip contains: `manifest.json`, JS bundles, CSS, icons.
+This runs a production build, strips source maps, and writes `dist-zips/{extension}-v{version}.zip`. Production builds are safe to ship: there is no paywall.
+
+Verify the zip contains `manifest.json`, JS bundles, CSS, and icons. Then run `pnpm dev:{product}` again if you will keep testing in Chrome, because the build overwrites `dist/`.
 
 ---
 
 ## Step 6: Upload to Chrome Web Store
 
 1. Go to https://chrome.google.com/webstore/devconsole
-2. Click **New Item**
-3. Upload the zip file
+2. New extension: click **New Item** and upload the zip.
+3. Existing extension (for example Gmail, `kfgkinaheobhehhcaobkehpgghipeife`): open the item, go to **Package**, and upload the new zip.
 
 ---
 
@@ -147,9 +107,9 @@ Verify the zip contains: `manifest.json`, JS bundles, CSS, icons.
 | Single purpose description | From `privacy-form.txt` |
 | Permission justifications | From `privacy-form.txt` (one per permission) |
 | Remote code | **No** |
-| Data usage | Check only **Location** (for sunrise/sunset). All others unchecked. |
+| Data usage | Check only **Location** (for sunrise/sunset). Personally identifiable information is **unchecked**. All others unchecked. |
 | Certifications | Check all three boxes |
-| Privacy policy URL | `https://{product-site}/privacy` |
+| Privacy policy URL | `https://darklysuite.com/privacy` |
 
 **Note:** Host permissions trigger an in-depth review which may delay publishing.
 
@@ -159,7 +119,7 @@ Verify the zip contains: `manifest.json`, JS bundles, CSS, icons.
 
 | Field | Value |
 |-------|-------|
-| Payments | **Contains in-app purchases** |
+| Payments | **Free**. Do not check "Contains in-app purchases". |
 | Visibility | **Public** |
 | Regions | **All regions** |
 
@@ -177,8 +137,7 @@ Test instructions can be edited after submission without resubmitting — the re
 
 1. Click **Save draft**
 2. Click **Submit for review**
-3. **Uncheck** auto-publish — stage for manual publish so you can switch to live Stripe first
-4. Click **Submit For Review**
+3. Leave auto-publish on, or stage it for manual publish if you want to time the release
 
 ---
 
@@ -205,11 +164,10 @@ Google sends an email when the review is complete (approved or rejected). Status
 
 Once approved:
 
-1. Switch Stripe to live mode (if not already)
-2. Recreate promo code in live mode
-3. Verify `darklysuite.com/api/status` works with live keys
-4. Click **Publish** in the developer dashboard
-5. Staged versions expire after **30 days** if not published — don't wait too long
+1. If you staged the release, click **Publish** in the developer dashboard
+2. Record the Extension ID in the Submissions Log and set the store URL in `packages/landing-suite/src/config.ts` (`STORE_URLS`)
+3. Update the Chrome Web Store Launch Status table in `README.md`
+4. Staged versions expire after **30 days** if not published — don't wait too long
 
 If rejected, the email includes the reason. Fix and resubmit.
 

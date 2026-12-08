@@ -1,10 +1,9 @@
-import { useCallback } from 'react'
 import { Table2, Sunset, Clock, Settings } from 'lucide-react'
-import { Nav, Hero, Features, Pricing, FAQ, Footer, buildCheckoutUrl, getOrCreateToken, useExtensionToken } from '@darkly/landing-shared'
+import { Nav, Hero, Features, OpenSourceSupport, FAQ, Footer } from '@darkly/landing-shared'
 import type { ScreenshotImage } from '@darkly/landing-shared'
 import {
-  NAV_LINKS, NAV_CTA, FOOTER_LINKS, SITE_NAME, STORE_URL, CHECKOUT_API_URL,
-  SHEETS_FEATURES, SHEETS_FAQ, individualTiers,
+  NAV_LINKS, NAV_CTA, FOOTER_LINKS, SITE_NAME, STORE_URL,
+  SHEETS_FEATURES, SHEETS_FAQ,
 } from '../config.ts'
 
 const heroScreenshots: ScreenshotImage[] = [
@@ -27,38 +26,31 @@ const sheetsFeatureItems = [
     icon: <Sunset size={28} color="#f28b82" strokeWidth={1.8} />,
     iconClass: 'feature-icon--sunset',
     title: 'Sunset Scheduling',
-    description: 'Dark mode activates at sunset, light mode returns at sunrise. Uses your location to calculate the exact times each day.',
+    description: 'Dark mode activates at sunset and returns at sunrise using your approximate local daylight hours.',
   },
   {
     icon: <Clock size={28} color="#6c5ce7" strokeWidth={1.8} />,
     iconClass: 'feature-icon--schedule',
     title: 'Schedule Mode',
-    description: 'Set a daily dark mode schedule. Handles midnight wrapping automatically.',
+    description: 'Set a daily dark mode schedule with automatic midnight wrapping.',
   },
   {
     icon: <Settings size={28} color="#8ab4f8" strokeWidth={1.8} />,
     iconClass: 'feature-icon--sync',
     title: 'In-Sheets Settings',
-    description: 'Configure everything without leaving Google Sheets. Access settings right from the toolbar.',
+    description: 'Configure everything without leaving Google Sheets right from the toolbar.',
   },
 ]
 
 export function HomePage() {
-  const extensionToken = useExtensionToken('sheets')
-
-  const handleCheckout = useCallback((product: string, plan: string) => {
-    const token = getOrCreateToken(null, extensionToken)
-    window.location.href = buildCheckoutUrl(CHECKOUT_API_URL, product, plan, token)
-  }, [extensionToken])
-
   return (
     <>
       <Nav brandLabel="for Sheets" links={NAV_LINKS} cta={NAV_CTA} />
       <Hero
-        title="Comfortable dark mode<br />for Google Sheets"
-        subtitle="Grid-aware dark mode that styles cells, headers, and the formula bar without affecting your spreadsheet data."
-        ctaText="Get Darkly for Sheets"
-        ctaLink="#pricing"
+        title="Free, open-source dark mode<br />for Google Sheets"
+        subtitle="Grid-aware dark mode with Preserve Grid Colors, chart preservation, and automatic scheduling."
+        ctaText="Get Darkly for Sheets — Free"
+        ctaLink="#support"
         icon={<Table2 size={48} color="#81c995" strokeWidth={1.5} />}
         screenshots={heroScreenshots}
       />
@@ -68,12 +60,10 @@ export function HomePage() {
         sectionSubtitle="Darkly understands the Sheets layout and styles every element for comfortable use."
         screenshots={featureScreenshots}
       />
-      <Pricing
-        product="sheets"
+      <OpenSourceSupport
+        productName="Darkly for Sheets"
+        storeUrl={STORE_URL}
         features={SHEETS_FEATURES}
-        individualTiers={individualTiers}
-        storeUrls={{ sheets: STORE_URL }}
-        onCheckout={handleCheckout}
       />
       <FAQ items={SHEETS_FAQ} />
       <Footer

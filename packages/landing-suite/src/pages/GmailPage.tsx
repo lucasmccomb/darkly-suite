@@ -1,44 +1,36 @@
-import { useCallback } from 'react'
-import { Nav, Hero, Features, Pricing, FAQ, Footer, buildCheckoutUrl, getOrCreateToken, useExtensionToken } from '@darkly/landing-shared'
+import { Nav, Hero, Features, OpenSourceSupport, FAQ, Footer } from '@darkly/landing-shared'
 import type { ScreenshotImage } from '@darkly/landing-shared'
-import { NAV_LINKS, NAV_CTA, FOOTER_LINKS, SITE_NAME, STORE_URLS, CHECKOUT_API_URL, individualTiers } from '../config.ts'
+import { NAV_LINKS, NAV_CTA, FOOTER_LINKS, SITE_NAME, STORE_URLS } from '../config.ts'
 
 const gmailFeatures = [
   'Dark mode for Gmail',
   'OS dark mode detection',
-  'Manual toggle',
+  'Instant manual toggle & g Shift+T shortcut',
   'Time-based scheduling',
   'Sunrise/sunset scheduling',
-  'Syncs across computers',
-  'In-Gmail settings panel',
-  'Priority email support',
+  'Syncs across Chrome browsers',
+  'In-Gmail settings panel via InboxSDK',
+  '100% free & open source (GPL-3.0)',
 ]
 
 const heroScreenshots: ScreenshotImage[] = [
-  { src: '/images/screenshots/split-view.jpg', alt: 'Gmail with Darkly dark mode — split view showing light and dark halves' },
-  { src: '/images/screenshots/panel-open-dark.jpg', alt: 'Gmail in dark mode with Darkly settings panel open' },
+  { src: '/images/screenshots/gmail-dark-panel.jpg', alt: 'Gmail in dark mode with Darkly settings sidebar open' },
+  { src: '/images/screenshots/suite-split-hero.jpg', alt: 'Gmail light and dark split view' },
 ]
 
 const featureScreenshots: ScreenshotImage[] = [
-  { src: '/images/screenshots/panel-views.jpg', alt: 'All Darkly theme modes — Schedule, Default, Sunrise/Sunset, and System' },
+  { src: '/images/screenshots/drive-and-modes.jpg', alt: 'All Darkly theme modes — Dark, System, Default, Schedule, and Sunrise/Sunset' },
 ]
 
 export function GmailPage() {
-  const extensionToken = useExtensionToken('gmail')
-
-  const handleCheckout = useCallback((product: string, plan: string) => {
-    const token = getOrCreateToken(null, extensionToken)
-    window.location.href = buildCheckoutUrl(CHECKOUT_API_URL, product, plan, token)
-  }, [extensionToken])
-
   return (
     <>
       <Nav brandLabel="Suite" links={NAV_LINKS} cta={NAV_CTA} />
       <Hero
-        title="Intelligent dark mode<br />for Gmail"
-        subtitle="Automatically switch your Gmail theme to an optimized dark mode based on your machine's OS, sunset/sunrise, or a custom schedule."
-        ctaText="Get Darkly for Gmail"
-        ctaLink="#pricing"
+        title="Free, open-source dark mode<br />for Gmail"
+        subtitle="Automatically switch Gmail to an optimized dark mode based on your OS preference, sunset/sunrise, or a custom schedule."
+        ctaText="Get Darkly for Gmail — Free"
+        ctaLink="#support"
         screenshots={heroScreenshots}
       />
       <Features
@@ -46,7 +38,11 @@ export function GmailPage() {
         sectionSubtitle="Darkly transforms every part of Gmail with carefully crafted dark styling."
         screenshots={featureScreenshots}
       />
-      <Pricing product="gmail" features={gmailFeatures} individualTiers={individualTiers} storeUrls={STORE_URLS} onCheckout={handleCheckout} />
+      <OpenSourceSupport
+        productName="Darkly for Gmail"
+        storeUrl={STORE_URLS.gmail}
+        features={gmailFeatures}
+      />
       <FAQ />
       <Footer brandLabel="Suite" links={FOOTER_LINKS} copyrightName={SITE_NAME} />
     </>

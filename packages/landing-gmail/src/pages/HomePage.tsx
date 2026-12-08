@@ -1,10 +1,9 @@
-import { useCallback } from 'react'
 import { Mail } from 'lucide-react'
-import { Nav, Hero, Features, Pricing, FAQ, Footer, buildCheckoutUrl, getOrCreateToken, useExtensionToken } from '@darkly/landing-shared'
+import { Nav, Hero, Features, OpenSourceSupport, FAQ, Footer } from '@darkly/landing-shared'
 import type { ScreenshotImage } from '@darkly/landing-shared'
 import {
-  NAV_LINKS, NAV_CTA, FOOTER_LINKS, SITE_NAME, STORE_URL, CHECKOUT_API_URL,
-  GMAIL_FEATURES, GMAIL_FAQ, individualTiers, CWS_BADGE,
+  NAV_LINKS, NAV_CTA, FOOTER_LINKS, SITE_NAME, STORE_URL,
+  GMAIL_FEATURES, GMAIL_FAQ, CWS_BADGE,
 } from '../config.ts'
 
 const heroScreenshots: ScreenshotImage[] = [
@@ -17,20 +16,13 @@ const featureScreenshots: ScreenshotImage[] = [
 ]
 
 export function HomePage() {
-  const extensionToken = useExtensionToken('gmail')
-
-  const handleCheckout = useCallback((product: string, plan: string) => {
-    const token = getOrCreateToken(null, extensionToken)
-    window.location.href = buildCheckoutUrl(CHECKOUT_API_URL, product, plan, token)
-  }, [extensionToken])
-
   return (
     <>
       <Nav brandLabel="for Gmail" links={NAV_LINKS} cta={NAV_CTA} />
       <Hero
-        title="Intelligent dark mode<br />for Gmail"
-        subtitle="Automatically switch your Gmail theme to an optimized dark mode based on your machine's OS, sunset/sunrise, or a custom schedule."
-        ctaText="Add to Chrome"
+        title="Free, open-source dark mode<br />for Gmail"
+        subtitle="Automatically switch Gmail to an optimized dark mode based on your OS, sunset/sunrise, or a custom schedule. 100% free under GPL-3.0."
+        ctaText="Add to Chrome — Free"
         ctaLink={STORE_URL}
         ctaExternal
         icon={<Mail size={48} color="#ea4335" strokeWidth={1.5} />}
@@ -41,12 +33,10 @@ export function HomePage() {
         sectionSubtitle="Darkly transforms every part of Gmail with carefully crafted dark styling."
         screenshots={featureScreenshots}
       />
-      <Pricing
-        product="gmail"
+      <OpenSourceSupport
+        productName="Darkly for Gmail"
+        storeUrl={STORE_URL}
         features={GMAIL_FEATURES}
-        individualTiers={individualTiers}
-        storeUrls={{ gmail: STORE_URL }}
-        onCheckout={handleCheckout}
       />
       <FAQ items={GMAIL_FAQ} />
       <Footer

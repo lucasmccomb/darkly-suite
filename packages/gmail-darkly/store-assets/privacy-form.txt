@@ -1,38 +1,59 @@
-SINGLE PURPOSE DESCRIPTION:
-Darkly for Gmail applies a dark mode theme to Gmail with automatic scheduling based on time of day, sunrise/sunset, or OS theme preference. A paid subscription is required for all features.
+Chrome Web Store -- Privacy Practices Tab
+------------------------------------------
+Extension: Darkly for Gmail (v1.1.0 — 100% Free & Open Source, GPL-3.0)
+Copy-paste ready for the CWS developer dashboard.
 
----
 
-STORAGE JUSTIFICATION:
-Stores user preferences (dark mode on/off, schedule times, theme settings) and an anonymous device token for subscription verification using chrome.storage.sync so settings persist across sessions and sync across the user's Chrome browsers. No personal data is stored.
+SINGLE PURPOSE DESCRIPTION
+---------------------------
+Darkly for Gmail applies dark mode themes to Gmail with automatic scheduling based on OS theme preference, custom daily hours, or local sunrise/sunset times.
 
----
 
-ALARMS JUSTIFICATION:
-Runs periodic checks for schedule-based and sunrise/sunset dark mode. An alarm fires every minute to determine whether dark mode should be active based on the user's configured schedule or local sunrise/sunset times. Also used for background polling after checkout to detect when payment completes.
+PERMISSION JUSTIFICATIONS
+--------------------------
 
----
+storage:
+Stores user preferences (dark mode on/off, theme mode, schedule hours) using chrome.storage.sync so settings persist across sessions and sync across the user's Chrome browsers. Uses chrome.storage.local only to cache sunrise/sunset times for up to 24 hours. No personal data is stored.
 
-OFFSCREEN JUSTIFICATION:
-Creates an offscreen document to access the browser's Geolocation API, which is not available in Manifest V3 service workers. Used only when the user opts into sunrise/sunset scheduling. The offscreen document requests the user's approximate location (with the browser's permission prompt) to calculate sunrise and sunset times.
+alarms:
+Runs periodic checks (every minute) when the user enables schedule-based or sunrise/sunset dark mode, updating open Gmail tabs when dark mode should activate or deactivate.
 
----
+offscreen:
+Creates an offscreen document solely to access the browser's Geolocation API (unavailable in Manifest V3 service workers) when the user explicitly opts in to sunrise/sunset scheduling.
 
-SCRIPTING JUSTIFICATION:
-Required by the InboxSDK library to register content scripts that integrate the dark mode toggle button and settings panel directly into Gmail's toolbar interface. InboxSDK uses chrome.scripting.registerContentScripts() to inject UI components into Gmail.
+scripting:
+Required by the bundled InboxSDK library to inject pageWorld.js and integrate the dark mode toggle button and settings sidebar directly into Gmail's toolbar interface.
 
----
 
-HOST PERMISSION JUSTIFICATION:
-mail.google.com: Injecting dark mode CSS and the settings panel UI into Gmail pages. Content scripts match this pattern to apply themes and render controls.
+HOST PERMISSION JUSTIFICATIONS
+-------------------------------
 
-darklysuite.com: Communicates with the Darkly payment API to check subscription status and initiate checkout. An anonymous device token (randomly generated UUID) is sent to verify whether the user has a paid subscription. Routine license checks transmit only this token. Starting a purchase or a purchase restore opens a Google sign-in page on darklysuite.com; the email address from that sign-in is stored server-side with the license record (see the personally identifiable information declaration). A lightweight content script (landing-bridge.js) also runs on darklysuite.com to pass the extension's anonymous device token to the checkout page via a CustomEvent, ensuring Stripe licenses are linked to the correct extension instance.
+https://mail.google.com/*:
+Injects dark mode CSS and the in-app settings UI into Gmail pages. Does not read or transmit email content.
 
-gmaildarkly.com + darklysuite.com (landing-bridge.js content script): A small content script bridges communication between the landing/checkout pages and the extension's background worker. It passes the extension's anonymous device token to the page for checkout linking and forwards a checkout-complete signal back to the extension. No page content is read or transmitted.
+https://api.sunrise-sunset.org/*:
+Contacted only when the user explicitly opts into sunrise/sunset scheduling. Sends only approximate coordinates rounded to 1 decimal place (~11 km) to retrieve public sunrise/sunset times.
 
-api.sunrise-sunset.org: Fetches sunrise and sunset times for the user's approximate location when they opt into sunrise/sunset scheduling. Only approximate latitude and longitude coordinates are sent, rounded to 1 decimal place (~11 km) before the request. This is a public, free API with no authentication required.
 
----
+DATA USE DECLARATIONS
+----------------------
 
-ARE YOU USING REMOTE CODE?
-Select: "No, I am not using remote code"
+Personally identifiable information:  Not collected
+Health information:                   Not collected
+Financial and payment information:    Not collected
+Authentication information:           Not collected
+Personal communications:              Not collected
+Location:                             Collected (optional opt-in only)
+Web history:                          Not collected
+User activity:                        Not collected
+Website content:                      Not collected
+
+
+REMOTE CODE
+------------
+Does this extension execute remote code? No
+
+
+PRIVACY POLICY URL
+-------------------
+https://darklysuite.com/privacy

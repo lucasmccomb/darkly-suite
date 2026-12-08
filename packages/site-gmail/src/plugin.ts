@@ -33,7 +33,7 @@ export const gmailPlugin: SitePlugin = {
     _config = config;
   },
 
-  async injectToolbarButton(opts: ToolbarButtonOpts): Promise<HTMLElement | null> {
+  async injectToolbarButton(_opts: ToolbarButtonOpts): Promise<HTMLElement | null> {
     if (!_config) throw new Error('[Darkly/Gmail] Plugin not initialized — call init() first');
 
     try {
@@ -42,7 +42,6 @@ export const gmailPlugin: SitePlugin = {
       // Mount sidebar settings panel
       _openSettings = await mountSettingsPanel(
         sdk,
-        { isPro: opts.isPro, plan: opts.plan, subscriptionStatus: opts.subscriptionStatus, cancelAt: opts.cancelAt, prices: opts.prices, onUpgrade: opts.onUpgrade, onRestorePurchase: opts.onRestorePurchase, onManageSubscription: opts.onManageSubscription },
         _config,
         GmailSettingsPanel,
       );
@@ -51,9 +50,7 @@ export const gmailPlugin: SitePlugin = {
       registerToolbarButton(
         sdk,
         {
-          isPro: opts.isPro,
           onAllSettings: () => _openSettings?.(),
-          onUpgrade: opts.onUpgrade,
         },
         _config,
         MiniControlPanel,
@@ -104,4 +101,3 @@ export const gmailPlugin: SitePlugin = {
     };
   },
 };
-

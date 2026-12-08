@@ -73,8 +73,8 @@ export function getSidebarIcons(config: ProductConfig): {
 }
 
 /** Find sidebar icon <img> elements and swap src for theme changes */
-function swapSidebarIcon(): void {
-  const target = document.documentElement.getAttribute('data-gd-theme') === 'dark'
+function swapSidebarIcon(prefix: string): void {
+  const target = document.documentElement.getAttribute(`data-${prefix}-theme`) === 'dark'
     ? SIDEBAR_ICON_GOLDEN : SIDEBAR_ICON_BLUE;
   document.querySelectorAll<HTMLImageElement>('img').forEach(img => {
     if (img.src === SIDEBAR_ICON_GOLDEN || img.src === SIDEBAR_ICON_BLUE) {
@@ -84,8 +84,6 @@ function swapSidebarIcon(): void {
 }
 
 export interface SidebarPanelOptions {
-  isPro?: boolean;
-  onUpgrade?: () => void;
   onClose?: () => void;
   renderProductSection?: React.ReactNode;
 }
@@ -108,8 +106,6 @@ export function createSidebarPanel(
   root.render(
     <DarklyProvider config={config}>
       <SettingsPanel
-        isPro={options.isPro}
-        onUpgrade={options.onUpgrade}
         onClose={options.onClose}
         renderProductSection={options.renderProductSection}
       />
@@ -141,7 +137,7 @@ export function createSidebarPanel(
  * Returns a cleanup function.
  */
 export function observeSidebarIcon(config: ProductConfig): () => void {
-  const observer = new MutationObserver(() => swapSidebarIcon());
+  const observer = new MutationObserver(() => swapSidebarIcon(config.prefix));
   observer.observe(document.documentElement, {
     attributes: true,
     attributeFilter: [`data-${config.prefix}-theme`],
