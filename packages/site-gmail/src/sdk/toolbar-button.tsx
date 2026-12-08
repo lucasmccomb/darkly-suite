@@ -65,10 +65,7 @@ export function registerToolbarButton(
   options: ToolbarButtonOpts,
   config: ProductConfig,
   MiniControlPanel: React.FC<{
-    isPro: boolean;
-    prices?: import('@darkly/core').PriceInfo;
     onAllSettings: () => void;
-    onUpgrade: () => void;
     onClose: () => void;
   }>,
 ): void {
@@ -80,14 +77,6 @@ export function registerToolbarButton(
     onClick: (event) => {
       if (!event.dropdown) return;
       const { dropdown } = event;
-
-      // Non-Pro users: skip the mini dropdown, open the full sidebar panel
-      // so they see complete pricing options instead of a cramped paywall.
-      if (!options.isPro) {
-        dropdown.close();
-        options.onAllSettings();
-        return;
-      }
 
       // Center the tooltip under the Darkly button.
       const tooltip = dropdown.el.closest('.inboxsdk__tooltip') as HTMLElement | null;
@@ -109,15 +98,9 @@ export function registerToolbarButton(
       root.render(
         <DarklyProvider config={config}>
           <MiniControlPanel
-            isPro={options.isPro}
-            prices={options.prices}
             onAllSettings={() => {
               dropdown.close();
               options.onAllSettings();
-            }}
-            onUpgrade={() => {
-              dropdown.close();
-              options.onUpgrade();
             }}
             onClose={() => dropdown.close()}
           />

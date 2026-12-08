@@ -1,7 +1,7 @@
 {
   "name": "@darkly/site-drive",
   "version": "1.0.0",
-  "license": "UNLICENSED",
+  "license": "GPL-3.0-or-later",
   "description": "Google Drive-specific plugin with dashboard dark mode and CSS overrides",
   "private": true,
   "main": "src/index.ts",

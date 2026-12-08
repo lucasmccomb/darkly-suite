@@ -5,40 +5,37 @@ import type React from 'react';
 
 export type SiteId = 'gmail' | 'sheets' | 'docs' | 'drive';
 export type ProductId = 'gmail' | 'sheets' | 'docs' | 'suite' | 'browse';
-export type Plan = 'monthly' | 'yearly' | 'lifetime';
 export type PageContext = 'editor' | 'dashboard';
+
+/** Public open-source repository (GNU GPL v3.0). */
+export const REPO_URL = 'https://github.com/lucasmccomb/darkly-suite';
+
+/**
+ * Optional "Support the Developer" donation page URL.
+ * Points to darklysuite.com/#support (which hosts the Stripe Donation Payment Link)
+ * so the link can be updated anytime without resubmitting extensions to CWS.
+ */
+export const DONATE_URL = 'https://darklysuite.com/#support';
 
 export interface ProductConfig {
   productId: ProductId;
   productName: string;
   prefix: string;
   storageKey: string;
-  tokenKey: string;
-  proCacheKey: string;
-  apiBase: string;
   siteBase: string;
   alarmName: string;
   tabUrlPattern: string;
   sites?: SiteId[];
   /** When true, force `color-scheme: light` regardless of theme.
-   * Required for Docs to prevent Google's native dark mode from activating. */
+   * Required for Docs and Drive to prevent Google's native dark mode from activating. */
   forceColorSchemeLight?: boolean;
 }
 
 export interface ToolbarButtonOpts {
-  isPro: boolean;
-  plan?: string;
-  subscriptionStatus?: string;
-  cancelAt?: string;
-  prices?: import('./payment/client').PriceInfo;
   onAllSettings: () => void;
-  onUpgrade: (plan?: 'monthly' | 'yearly' | 'lifetime') => void;
-  onRestorePurchase?: () => void;
-  onManageSubscription?: () => void;
 }
 
 export interface SidebarIconOpts {
-  isPro: boolean;
   onClick: () => void;
 }
 

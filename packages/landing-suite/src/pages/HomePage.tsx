@@ -1,99 +1,77 @@
-import { useState, useCallback } from 'react'
-import { Nav, Hero, Features, Pricing, ProductCard, FAQ, Footer, SuiteIcon, buildCheckoutUrl, getOrCreateToken, useExtensionToken } from '@darkly/landing-shared'
+import { Nav, Hero, Features, OpenSourceSupport, ProductCard, FAQ, Footer, SuiteIcon } from '@darkly/landing-shared'
 import type { ScreenshotImage } from '@darkly/landing-shared'
 import { Mail, Table2, FileText } from 'lucide-react'
-import { NAV_LINKS, NAV_CTA, FOOTER_LINKS, SITE_NAME, STORE_URLS, CHECKOUT_API_URL, individualTiers, bundleTiers, COMPARISON_FEATURES } from '../config.ts'
-
-type AppId = 'gmail' | 'sheets' | 'docs'
+import { NAV_LINKS, NAV_CTA, FOOTER_LINKS, SITE_NAME, STORE_URLS, COMPARISON_FEATURES, DEFAULT_FEATURES } from '../config.ts'
 
 const heroScreenshots: ScreenshotImage[] = [
-  { src: '/images/screenshots/split-view.jpg', alt: 'Gmail with Darkly dark mode — split view showing light and dark halves' },
-  { src: '/images/screenshots/panel-open-dark.jpg', alt: 'Gmail in dark mode with Darkly settings panel open' },
+  { src: '/images/screenshots/suite-split-hero.jpg', alt: 'Darkly Suite — split light and dark mode across Gmail, Sheets, Docs, and Drive' },
+  { src: '/images/screenshots/gmail-dark-panel.jpg', alt: 'Gmail in dark mode with Darkly settings sidebar open' },
 ]
 
 const featureScreenshots: ScreenshotImage[] = [
-  { src: '/images/screenshots/panel-views.jpg', alt: 'All Darkly theme modes — Schedule, Default, Sunrise/Sunset, and System' },
+  { src: '/images/screenshots/sheets-dark-panel.jpg', alt: 'Google Sheets in dark mode with Preserve Grid Colors settings modal' },
+  { src: '/images/screenshots/docs-dark-panel.jpg', alt: 'Google Docs in dark mode with Preserve Page Colors settings modal' },
+  { src: '/images/screenshots/drive-and-modes.jpg', alt: 'Google Drive in dark mode and all five Darkly scheduling modes' },
 ]
 
 export function HomePage() {
-  const [selectedApp, setSelectedApp] = useState<AppId | null>(null)
-
-  const selectAndScroll = useCallback((app: AppId) => {
-    setSelectedApp(app)
-    document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' })
-  }, [])
-
-  const extensionToken = useExtensionToken(selectedApp ?? 'suite')
-
-  const handleCheckout = useCallback((product: string, plan: string) => {
-    const token = getOrCreateToken(null, extensionToken)
-    window.location.href = buildCheckoutUrl(CHECKOUT_API_URL, product, plan, token)
-  }, [extensionToken])
-
   return (
     <>
       <Nav brandLabel="Suite" links={NAV_LINKS} cta={NAV_CTA} />
       <Hero
-        title="Premium dark mode<br />for Google apps"
-        subtitle="Automatic dark mode scheduling, OS theme sync, and intelligent styling for Gmail, Sheets, Docs, and Drive."
-        ctaText="Get the Suite"
-        ctaLink="/suite"
+        title="Free, open-source dark mode<br />for Google Workspace"
+        subtitle="Automatic dark mode scheduling, OS theme sync, and intelligent styling for Gmail, Sheets, Docs, and Drive. 100% free under GNU GPL v3.0."
+        ctaText="Get Darkly Suite — Free"
+        ctaLink="#support"
         screenshots={heroScreenshots}
       />
       <section className="products section">
         <div className="container">
           <div className="products-header">
             <span className="section-label">Products</span>
-            <h2 className="section-title">Choose your coverage</h2>
+            <h2 className="section-title">One extension, four apps</h2>
             <p className="section-subtitle">
-              Get dark mode for a single app or save with the full suite.
+              Install Darkly Suite for all four Google Workspace apps, or pick an individual extension — all 100% free and open source.
             </p>
           </div>
           <div className="products-grid">
             <ProductCard
               name="Darkly for Gmail"
-              description="Dark mode for Gmail with intelligent scheduling and OS theme sync."
+              description="Dark mode for Gmail with intelligent scheduling, InboxSDK sidebar, and OS theme sync."
               icon={<Mail size={28} color="#ea4335" strokeWidth={1.8} />}
               link="/gmail"
-              price="$0.99/mo"
-              onClick={() => selectAndScroll('gmail')}
+              badge="Free & Open Source"
             />
             <ProductCard
               name="Darkly for Sheets"
-              description="Dark mode for Google Sheets with cell grid awareness and formula bar styling."
+              description="Dark mode for Google Sheets with Preserve Grid Colors, chart preservation, and formula bar styling."
               icon={<Table2 size={28} color="#81c995" strokeWidth={1.8} />}
               link="/sheets"
-              price="$0.99/mo"
-              onClick={() => selectAndScroll('sheets')}
+              badge="Free & Open Source"
             />
             <ProductCard
               name="Darkly for Docs"
-              description="Dark mode for Google Docs with canvas rendering and document styling."
+              description="Dark mode for Google Docs with Preserve Page Colors, Kix canvas handling, and cursor preservation."
               icon={<FileText size={28} color="#4285f4" strokeWidth={1.8} />}
               link="/docs"
-              price="$0.99/mo"
-              onClick={() => selectAndScroll('docs')}
+              badge="Free & Open Source"
             />
             <ProductCard
               name="Darkly Suite"
-              description="All four apps in one bundle. One license, one price, full coverage."
+              description="Gmail, Sheets, Docs, and Drive in one extension with per-app settings and zero tracking."
               icon={<SuiteIcon size={28} />}
               link="/suite"
-              price="$1.99/mo"
+              badge="All 4 Apps · Free"
             />
           </div>
         </div>
       </section>
       <Features screenshots={featureScreenshots} />
-      <Pricing
-        product="suite"
-        selectedApp={selectedApp}
-        onAppChange={setSelectedApp}
-        individualTiers={individualTiers}
-        bundleTiers={bundleTiers}
+      <OpenSourceSupport
+        productName="Darkly Suite"
+        storeUrl={STORE_URLS.suite}
+        features={DEFAULT_FEATURES}
         comparisonFeatures={COMPARISON_FEATURES}
-        storeUrls={STORE_URLS}
-        onCheckout={handleCheckout}
       />
       <FAQ />
       <Footer brandLabel="Suite" links={FOOTER_LINKS} copyrightName={SITE_NAME} />

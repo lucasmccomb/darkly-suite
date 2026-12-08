@@ -12,32 +12,28 @@ interface FAQProps {
 
 const defaultFaqs: FAQItem[] = [
   {
-    question: 'What data does Darkly collect?',
-    answer: 'None. Darkly stores all settings locally using Chrome\'s storage API (chrome.storage.sync). Your preferences sync across your Chrome browsers, but never pass through our servers. We have no analytics, no tracking, and no user accounts.',
+    question: 'Is Darkly Suite really free and open source?',
+    answer: 'Yes! Darkly Suite is 100% free with every feature unlocked — no paywalls, no accounts, and no subscriptions. The full source code is public on GitHub under the GNU GPL v3.0 license.',
   },
   {
-    question: 'Does Darkly Suite cover all Google apps?',
-    answer: 'The Darkly Suite bundle provides dark mode for Gmail, Google Sheets, Google Docs, and Google Drive. A single license covers all four apps. You can also purchase individual licenses for Gmail, Sheets, or Docs at a lower price.',
+    question: 'What data does Darkly collect?',
+    answer: 'None. Darkly stores all settings locally using Chrome\'s built-in chrome.storage.sync API. Your preferences sync across your Chrome browsers through Google\'s own sync, never through any Darkly server. We have no analytics, no tracking, and no user accounts.',
+  },
+  {
+    question: 'Which Google apps does Darkly Suite cover?',
+    answer: 'Darkly Suite covers Gmail, Google Sheets, Google Docs, and Google Drive in a single Chrome extension, with independent per-app settings (including Preserve Grid Colors in Sheets and Preserve Page Colors in Docs).',
   },
   {
     question: 'How does sunrise/sunset scheduling work?',
-    answer: 'When you enable sunset scheduling, Darkly requests your approximate location (with your permission) to calculate sunrise and sunset times. Your location is only sent to the sunrise-sunset.org API and is never stored on our servers.',
+    answer: 'When you opt into sunrise/sunset mode, Darkly requests your approximate location via the browser permission prompt, rounds coordinates to 1 decimal place (~11 km), and fetches daylight times from the public sunrise-sunset.org API. Your location is cached locally and never sent to Darkly.',
   },
   {
     question: 'Does it work on multiple computers?',
-    answer: 'Yes. Darkly works anywhere Chrome Desktop is installed. Your settings automatically sync across every Chrome browser where you\'re signed into the same Google account.',
+    answer: 'Yes. Darkly works anywhere Chrome Desktop is installed. Your preferences automatically sync across every Chrome browser signed into the same Chrome profile.',
   },
   {
-    question: 'Can I switch from individual to the bundle?',
-    answer: 'Yes! If you have an individual license and want to upgrade to the Suite, contact support and we\'ll apply a prorated credit toward your bundle subscription.',
-  },
-  {
-    question: 'Does a Suite license include all future apps?',
-    answer: 'Yes. As we add dark mode support for additional Google apps, Suite license holders get access automatically at no additional cost. Drive support was recently added this way.',
-  },
-  {
-    question: 'I reinstalled the extension and now I see the paywall. How do I restore my purchase?',
-    answer: 'When you uninstall and reinstall a Chrome extension, Chrome clears its local data — including the token that links the extension to your license. To restore your purchase, click the "Already purchased? Restore" link on the paywall screen, then sign in with the Google account you used to purchase. Your license will be re-linked automatically.',
+    question: 'How can I support the project?',
+    answer: 'You can star the repository on GitHub, leave a review on the Chrome Web Store, contribute bug fixes or CSS overrides via pull request, or leave an optional tip via our Stripe donation link.',
   },
 ]
 

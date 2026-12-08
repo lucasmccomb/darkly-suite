@@ -3,5 +3,5 @@ export { Toggle } from './Toggle';
 export { Slider } from './Slider';
 export { TimeRangePicker } from './TimeRangePicker';
 export { CollapsibleSection } from './CollapsibleSection';
-export { ProBadge } from './ProBadge';
+export { SettingsFooter } from './SettingsFooter';
 export { Wordmark } from './Wordmark';

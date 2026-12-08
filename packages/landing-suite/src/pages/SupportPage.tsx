@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
-import { ChevronLeft, Mail, Clock, Shield } from 'lucide-react'
-import { Nav, Footer } from '@darkly/landing-shared'
+import { ChevronLeft, Mail, Github, Shield } from 'lucide-react'
+import { Nav, Footer, REPO_URL } from '@darkly/landing-shared'
 import { NAV_LINKS, NAV_CTA, FOOTER_LINKS, SITE_NAME } from '../config.ts'
 
 export function SupportPage() {
@@ -15,22 +15,25 @@ export function SupportPage() {
           </Link>
           <h1 className="support-title">Support</h1>
           <p className="support-subtitle">
-            We&apos;re here to help. Find answers below or reach out directly.
+            Darkly Suite is free and open source. Find quick answers below, open an issue on GitHub, or email directly.
           </p>
 
           <div className="support-cards">
             <div className="support-card">
-              <Mail size={24} className="support-card-icon" />
-              <h3>Email Support</h3>
-              <p>Get help with billing, technical issues, or general questions.</p>
-              <a href="mailto:support@darklysuite.com" className="support-card-link">
-                support@darklysuite.com
+              <Github size={24} className="support-card-icon" />
+              <h3>GitHub Issues</h3>
+              <p>Report a bug, request a feature, or submit a CSS fix pull request.</p>
+              <a href={`${REPO_URL}/issues`} target="_blank" rel="noopener noreferrer" className="support-card-link">
+                github.com/lucasmccomb/darkly-suite
               </a>
             </div>
             <div className="support-card">
-              <Clock size={24} className="support-card-icon" />
-              <h3>Response Time</h3>
-              <p>We typically respond within 24 hours on business days.</p>
+              <Mail size={24} className="support-card-icon" />
+              <h3>Email</h3>
+              <p>Prefer email or reporting a security issue privately? Reach out anytime.</p>
+              <a href="mailto:admin@darklysuite.com" className="support-card-link">
+                admin@darklysuite.com
+              </a>
             </div>
           </div>
 
@@ -39,58 +42,41 @@ export function SupportPage() {
 
             <h3>How do I activate dark mode after installing?</h3>
             <p>
-              Click the Darkly icon in your toolbar. If you haven&apos;t subscribed yet, you&apos;ll
-              see the pricing options. After subscribing, dark mode activates automatically. Visit
-              the <Link to="/setup">setup guide</Link> for detailed instructions.
+              Open Gmail, Google Sheets, Google Docs, or Google Drive and refresh the tab. Darkly follows your OS theme
+              automatically by default, and you can click the Darkly icon in the toolbar or sidebar at any time to switch
+              modes. Visit the <Link to="/setup">setup guide</Link> for details.
             </p>
 
-            <h3>I subscribed but dark mode isn&apos;t working</h3>
+            <h3>Is Darkly Suite really free?</h3>
             <p>
-              Try refreshing the page (Ctrl+R / Cmd+R). If the issue persists, close and reopen the
-              tab. Your subscription status is cached locally and refreshes when you return to the
-              tab. If it still doesn&apos;t work, email us with your subscription details.
+              Yes — 100% free and open source under the GNU GPL v3.0 license. Every feature is unlocked out of the box
+              with no account, paywall, or subscription required.
             </p>
 
-            <h3>How do I manage or cancel my subscription?</h3>
+            <h3>Does Darkly work with Google Workspace accounts?</h3>
             <p>
-              Open the Darkly settings panel and click &ldquo;Manage Subscription&rdquo;. This opens
-              the Stripe customer portal where you can update your payment method, change your plan,
-              or cancel.
-            </p>
-
-            <h3>Can I upgrade from a single app to the Suite?</h3>
-            <p>
-              Yes! Contact us at{' '}
-              <a href="mailto:support@darklysuite.com">support@darklysuite.com</a> and
-              we&apos;ll apply a prorated credit toward your bundle subscription.
-            </p>
-
-            <h3>Does Darkly work with Google Workspace?</h3>
-            <p>
-              Yes. Darkly works with personal Google accounts, Google Workspace, and Google Workspace
-              for Education.
+              Yes. Darkly works with personal Google accounts, Google Workspace, and Google Workspace for Education.
             </p>
 
             <h3>Does Darkly collect my data?</h3>
             <p>
-              No. Darkly stores all settings locally using Chrome&apos;s storage API. We have no
-              analytics, no tracking, and no user accounts. See our{' '}
-              <Link to="/privacy">privacy policy</Link> for full details.
+              No. Darkly stores all settings locally using Chrome&apos;s storage API and makes zero calls to Darkly
+              servers. See our <Link to="/privacy">privacy policy</Link> for full details.
             </p>
 
-            <h3>I found a bug or have a feature request</h3>
+            <h3>How can I support development?</h3>
             <p>
-              Email us at{' '}
-              <a href="mailto:support@darklysuite.com">support@darklysuite.com</a> with
-              a description of the issue or your idea. Screenshots are always helpful for bug reports.
+              Starring the <a href={REPO_URL} target="_blank" rel="noopener noreferrer">GitHub repository</a>, leaving a
+              Chrome Web Store review, or sending an optional tip from the <Link to="/#support">Support section</Link> all
+              help keep the project going!
             </p>
           </div>
 
           <div className="support-footer-section">
             <Shield size={20} className="support-footer-icon" />
             <p>
-              Your privacy matters. Darkly never accesses your email content, documents, or
-              spreadsheet data. <Link to="/privacy">Read our privacy policy</Link>.
+              Your privacy matters. Darkly never accesses your email content, documents, spreadsheet data, or Drive files.{' '}
+              <Link to="/privacy">Read our privacy policy</Link>.
             </p>
           </div>
         </div>

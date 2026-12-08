@@ -2,8 +2,7 @@
  * Darkly Suite — Unified background service worker
  *
  * Creates a site worker for each site (gmail, sheets, docs, drive) and routes all
- * Chrome events through a single set of listeners. This avoids the N-listener
- * duplication that would occur if createBackgroundWorker() were called per-site.
+ * Chrome events through a single set of listeners.
  *
  * Per-site storage keys:
  *   - ds_gmail_preferences
@@ -17,9 +16,8 @@
 // InboxSDK integration silently fails with "Couldn't inject pageWorld.js".
 import '@inboxsdk/core/background.js';
 
-import { createSiteWorker, createCheckoutPoller } from '@darkly/core';
-import type { SiteWorkerHandlers } from '@darkly/core';
-import type { SiteId } from '@darkly/core';
+import { createSiteWorker } from '@darkly/core';
+import type { SiteWorkerHandlers, SiteId } from '@darkly/core';
 import { config, getSiteConfig, siteConfigs } from './darkly.config';
 
 // Initialize a site worker for each site (no Chrome listeners registered).
@@ -29,12 +27,17 @@ for (const siteId of sites) {
   workers.set(siteId, createSiteWorker(getSiteConfig(siteId)));
 }
 
-// Use the first worker for shared operations (payment, geolocation) since
-// all site workers share the same token, API base, and offscreen document.
+// Shared worker for geolocation (all sites share the same offscreen document).
 const sharedWorker = workers.get('gmail')!;
 
-// Checkout poller uses suite-level config (all sites share one payment token)
-const checkoutPoller = createCheckoutPoller(config);
+function isSafeHttpsUrl(url: unknown): url is string {
+  if (typeof url !== 'string') return false;
+  try {
+    return new URL(url).protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
 
 /**
  * Determine which site a message came from by examining the sender's tab URL.
@@ -97,15 +100,6 @@ chrome.runtime.onMessage.addListener(
       return true;
     }
 
-    // Shared messages — use any worker (they all share the same payment/token)
-    if (message.type === 'getProStatus') {
-      sharedWorker.getProStatus().then(sendResponse).catch((err) => {
-        console.warn('[Darkly Suite] getProStatus failed:', err);
-        sendResponse({ paid: false });
-      });
-      return true;
-    }
-
     if (message.type === 'getLocation') {
       sharedWorker.getLocation().then(sendResponse).catch((err) => {
         console.warn('[Darkly Suite] getLocation failed:', err);
@@ -115,38 +109,10 @@ chrome.runtime.onMessage.addListener(
     }
 
     if (message.type === 'openTab') {
-      if (message.url) {
-        chrome.tabs.create({ url: message.url as string });
+      if (isSafeHttpsUrl(message.url)) {
+        chrome.tabs.create({ url: message.url });
       }
       return false;
-    }
-
-    if (message.type === 'checkoutStarted') {
-      checkoutPoller.start().catch((err) => {
-        console.warn('[Darkly Suite] Failed to start checkout poller:', err);
-      });
-      return false;
-    }
-
-    // Landing bridge content script requests — the content script on
-    // landing pages uses these to hand off the extension's token for
-    // checkout and to notify the extension when payment completes.
-    if (message.type === 'getToken') {
-      sharedWorker.getToken().then((token) => {
-        sendResponse({ token, productId: config.productId });
-      }).catch((err) => {
-        console.warn('[Darkly Suite] getToken failed:', err);
-        sendResponse({ token: null, productId: config.productId });
-      });
-      return true;
-    }
-
-    if (message.type === 'checkoutComplete') {
-      checkoutPoller.start().catch((err) => {
-        console.warn('[Darkly Suite] Failed to start checkout poller:', err);
-      });
-      sendResponse({ ok: true });
-      return true;
     }
 
     if (message.type === 'getProductConfig') {
@@ -160,10 +126,6 @@ chrome.runtime.onMessage.addListener(
 
 // --- Single alarm listener ---
 chrome.alarms.onAlarm.addListener(async (alarm) => {
-  if (alarm.name === checkoutPoller.alarmName) {
-    await checkoutPoller.handleAlarm();
-    return;
-  }
   for (const worker of workers.values()) {
     if (alarm.name === worker.config.alarmName) {
       await worker.handleAlarm();
@@ -177,24 +139,6 @@ chrome.runtime.onInstalled.addListener(async (details) => {
   if (details.reason === 'install') {
     if (__DEV_MODE__) {
       console.log('[Darkly Suite] Extension installed');
-    }
-    if (typeof __DEV_MODE__ === 'undefined' || !__DEV_MODE__) {
-      // Use sharedWorker.getToken() instead of raw storage read to avoid race
-      // condition with initPayment() (which is fire-and-forget async).
-      const token = await sharedWorker.getToken();
-
-      const params = new URLSearchParams();
-      if (token) params.set('token', token);
-      params.set('product', 'suite');
-      const qs = params.toString();
-      chrome.tabs.create({ url: `${config.siteBase}/subscribe?${qs}` });
-
-      // Start checkout poller immediately — the user is being directed to the
-      // subscribe page, so payment may complete soon. Without this, the poller
-      // only starts when subscribing from the in-app paywall (checkoutStarted).
-      checkoutPoller.start().catch((err) => {
-        console.warn('[Darkly Suite] Failed to start checkout poller:', err);
-      });
     }
     for (const worker of workers.values()) {
       await worker.setupAlarm();

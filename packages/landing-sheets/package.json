@@ -1,7 +1,7 @@
 {
   "name": "@darkly/landing-sheets",
   "version": "1.0.0",
-  "license": "UNLICENSED",
+  "license": "GPL-3.0-or-later",
   "description": "Marketing landing page for sheetsdarkly.com",
   "private": true,
   "type": "module",

@@ -1,10 +1,10 @@
 {
   "manifest_version": 3,
   "name": "Browse Darkly",
-  "description": "Dark mode for every website — beautiful presets, per-site memory, and smart detection",
+  "description": "Free, open-source dark mode for every website — beautiful presets, per-site memory, and smart detection.",
   "version": "1.0.0",
   "permissions": ["sidePanel", "storage", "tabs", "activeTab", "alarms"],
-  "host_permissions": ["<all_urls>", "https://darklysuite.com/*", "https://api.sunrise-sunset.org/*"],
+  "host_permissions": ["<all_urls>", "https://api.sunrise-sunset.org/*"],
   "background": {
     "service_worker": "background.js"
   },
@@ -32,9 +32,6 @@
       "world": "MAIN"
     }
   ],
-  "externally_connectable": {
-    "matches": ["https://darklysuite.com/*", "https://browsedarkly.com/*"]
-  },
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'self'"
   },

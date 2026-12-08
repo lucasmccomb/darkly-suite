@@ -65,6 +65,12 @@
   filter: invert(1) hue-rotate(180deg) !important;
 }
 
+/* Prevent triple inversion of images inside re-inverted extension UI */
+[data-darkly-theme="dark"] .darkly-settings-container img,
+[data-darkly-theme="dark"] .darkly-mini-panel img {
+  filter: none !important;
+}
+
 /* ============================================================
  * 6. Scrollbar styling for dark mode
  * Colors are PRE-INVERTED because the body filter inverts them.

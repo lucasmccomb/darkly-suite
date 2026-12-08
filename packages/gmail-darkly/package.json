@@ -1,7 +1,7 @@
 {
   "name": "gmail-darkly",
-  "version": "1.0.0",
-  "license": "UNLICENSED",
+  "version": "1.1.0",
+  "license": "GPL-3.0-or-later",
   "description": "Chrome extension providing dark mode for Gmail",
   "private": true,
   "scripts": {

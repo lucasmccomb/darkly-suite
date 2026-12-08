@@ -1,9 +1,5 @@
-1. Install extension: gmaildarkly.com/subscribe opens automatically
-2. Select a plan, sign in with Google, complete Stripe checkout
-3. Promo: CWSREVIEW2026 | Card: 4242 4242 4242 4242, any exp/CVC
-4. After checkout, go to mail.google.com (refresh if needed)
-5. Click Darkly icon in toolbar to open the mini-panel
-6. Use mini-panel controls to enable dark mode
-7. Open All Settings for Schedule, OS Sync, Sunrise/Sunset modes
+No account, sign-in, or payment is required — Darkly for Gmail v1.1.0 is 100% free and open source (GPL-3.0).
 
-All features require a subscription. Promo code gives free access.
+1. Install/update and open mail.google.com (refresh if already open)
+2. Click the Darkly icon in Gmail's toolbar to open the quick controls or press g then Shift+T to toggle dark mode
+3. Click "All Settings" or the Darkly sidebar icon to test Dark, System, Default, Schedule, and Sunrise/Sunset modes

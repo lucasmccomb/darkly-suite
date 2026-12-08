@@ -62,39 +62,10 @@ function swapSidebarIcon(prefix: string): void {
   });
 }
 
-interface SidebarPanelOptions {
-  isPro?: boolean;
-  plan?: string;
-  subscriptionStatus?: string;
-  cancelAt?: string;
-  prices?: import('@darkly/core').PriceInfo;
-  onUpgrade?: (plan?: 'monthly' | 'yearly' | 'lifetime') => void;
-  onRestorePurchase?: () => void;
-  onManageSubscription?: () => void;
-}
-
-/**
- * Mount the Darkly settings panel in Gmail's sidebar using InboxSDK.
- *
- * `config` provides the product configuration for DarklyProvider
- * context and CSS class name generation via `config.prefix`.
- * `SettingsPanel` is the React component to render inside the panel.
- *
- * @returns A function to open the panel, or null if mounting failed.
- */
 export async function mountSettingsPanel(
   sdk: InboxSDK,
-  options: SidebarPanelOptions,
   config: ProductConfig,
   SettingsPanel: React.FC<{
-    isPro?: boolean;
-    plan?: string;
-    subscriptionStatus?: string;
-    cancelAt?: string;
-    prices?: import('@darkly/core').PriceInfo;
-    onUpgrade?: (plan?: 'monthly' | 'yearly' | 'lifetime') => void;
-    onRestorePurchase?: () => void;
-    onManageSubscription?: () => void;
     onClose: () => void;
   }>,
 ): Promise<(() => void) | null> {
@@ -117,14 +88,6 @@ export async function mountSettingsPanel(
   root.render(
     <DarklyProvider config={config}>
       <SettingsPanel
-        isPro={options.isPro}
-        plan={options.plan}
-        subscriptionStatus={options.subscriptionStatus}
-        cancelAt={options.cancelAt}
-        prices={options.prices}
-        onUpgrade={options.onUpgrade}
-        onRestorePurchase={options.onRestorePurchase}
-        onManageSubscription={options.onManageSubscription}
         onClose={() => panelView.close()}
       />
     </DarklyProvider>,

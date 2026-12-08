@@ -1,8 +1,7 @@
 // Gmail-specific settings panel — single-column layout for InboxSDK sidebar.
-// Matches the original gmail-darkly repo's SettingsPanel layout.
 
 import React, { useEffect, useState, useCallback } from 'react';
-import type { BaseUserPreferences, ThemeMode, PriceInfo } from '@darkly/core';
+import type { BaseUserPreferences, ThemeMode } from '@darkly/core';
 import {
   DEFAULT_PREFERENCES,
   createPreferencesManager,
@@ -10,26 +9,18 @@ import {
   SunriseSunsetConfigComponent as SunriseSunsetConfig,
   ScheduleConfigComponent as ScheduleConfig,
   DefaultConfig,
-  Paywall,
   Toggle,
   Wordmark,
+  SettingsFooter,
   usePrefix,
   useDarklyConfig,
 } from '@darkly/core';
 
 interface GmailSettingsPanelProps {
-  isPro?: boolean;
-  plan?: string;
-  subscriptionStatus?: string;
-  cancelAt?: string;
-  prices?: PriceInfo;
-  onUpgrade?: (plan?: 'monthly' | 'yearly' | 'lifetime') => void;
-  onRestorePurchase?: () => void;
-  onManageSubscription?: () => void;
   onClose: () => void;
 }
 
-export function GmailSettingsPanel({ isPro = false, plan, subscriptionStatus, cancelAt, prices, onUpgrade, onRestorePurchase, onManageSubscription, onClose }: GmailSettingsPanelProps) {
+export function GmailSettingsPanel({ onClose }: GmailSettingsPanelProps) {
   const p = usePrefix();
   const config = useDarklyConfig();
   const [prefs, setPrefs] = useState<BaseUserPreferences>(DEFAULT_PREFERENCES);
@@ -65,10 +56,6 @@ export function GmailSettingsPanel({ isPro = false, plan, subscriptionStatus, ca
         <div className={`${p}-settings-loading`}>Loading...</div>
       </div>
     );
-  }
-
-  if (!isPro && onUpgrade) {
-    return <Paywall onSubscribe={onUpgrade} onRestorePurchase={onRestorePurchase} onClose={onClose} prices={prices} />;
   }
 
   return (
@@ -114,45 +101,7 @@ export function GmailSettingsPanel({ isPro = false, plan, subscriptionStatus, ca
         )}
       </div>
 
-      {plan === 'lifetime' && (
-        <div className={`${p}-lifetime-badge`}>Lifetime Membership</div>
-      )}
-
-      {subscriptionStatus === 'cancel_at_period_end' && (
-        <div className={`${p}-sub-warning ${p}-sub-warning--cancel`}>
-          {cancelAt
-            ? <>Your subscription ends on <strong>{new Date(cancelAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</strong>. Click below to renew.</>
-            : 'Your subscription is set to cancel. Click below to renew.'}
-        </div>
-      )}
-
-      {subscriptionStatus === 'past_due' && (
-        <div className={`${p}-sub-warning ${p}-sub-warning--past-due`}>
-          Your payment method needs updating. Click below to update.
-        </div>
-      )}
-
-      {onManageSubscription && (
-        <button
-          type="button"
-          className={`${p}-action-btn ${p}-action-btn--secondary ${p}-action-btn--full ${p}-manage-sub-btn`}
-          onClick={onManageSubscription}
-        >
-          Manage Subscription
-        </button>
-      )}
-
-      <div className={`${p}-settings-footer`}>
-        Need help?{' '}
-        <a
-          href="https://darklysuite.com/support"
-          target="_blank"
-          rel="noopener noreferrer"
-          className={`${p}-settings-footer-link`}
-        >
-          darklysuite.com/support
-        </a>
-      </div>
+      <SettingsFooter />
     </div>
   );
 }

@@ -62,6 +62,13 @@
   flex-direction: column;
 }
 
+/* Override host-page `color-scheme: light` (e.g. Docs/Drive forceColorSchemeLight)
+ * so native form controls (radios, selects, scrollbars) match our dark panel. */
+[data-darkly-theme="dark"] .darkly-settings-container,
+[data-darkly-theme="dark"] .darkly-mini-panel {
+  color-scheme: dark;
+}
+
 [data-darkly-theme="dark"] .darkly-sidebar {
   border: 1px solid #d4941c;
 }
@@ -1124,80 +1131,61 @@
   margin: 4px 0 0;
 }
 
-/* ===== Lifetime Badge ===== */
-
-.darkly-lifetime-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  padding: 4px 10px;
-  border-radius: 100px;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-  color: #d4941c;
-  background: rgba(212, 148, 28, 0.1);
-  border: none;
-  align-self: center;
-}
-
-[data-darkly-theme="dark"] .darkly-lifetime-badge {
-  color: #f5c842;
-  background: rgba(245, 200, 66, 0.08);
-}
-
-/* ===== Subscription Warning Banner ===== */
-
-.darkly-sub-warning {
-  font-size: 12px;
-  line-height: 1.4;
-  padding: 8px 12px;
-  border-radius: 6px;
-  text-align: center;
-  flex-shrink: 0;
-}
-
-.darkly-sub-warning--cancel {
-  background: #fef3cd;
-  color: #856404;
-  border: 1px solid #f9d679;
-}
-
-[data-darkly-theme="dark"] .darkly-sub-warning--cancel {
-  background: #3a3520;
-  color: #f9d679;
-  border-color: #665c2e;
-}
-
-.darkly-sub-warning--past-due {
-  background: #fde8e8;
-  color: #991b1b;
-  border: 1px solid #f5a3a3;
-}
-
-[data-darkly-theme="dark"] .darkly-sub-warning--past-due {
-  background: #3a2020;
-  color: #fca5a5;
-  border-color: #7f1d1d;
-}
-
-/* ===== Manage Subscription Button ===== */
-
-.darkly-manage-sub-btn {
-  margin: 0;
-}
-
 /* ===== Settings Footer ===== */
 
 .darkly-settings-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
   font-size: 11px;
   color: var(--darkly-text-secondary, #5f6368);
   text-align: center;
   padding-top: 12px;
   border-top: 1px solid var(--darkly-border, #dadce0);
   flex-shrink: 0;
+}
+
+.darkly-support-dev-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  text-decoration: none;
+  color: #1a2d6b;
+  background: rgba(26, 115, 232, 0.08);
+  border: 1px solid rgba(26, 115, 232, 0.2);
+  transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
+}
+
+.darkly-support-dev-btn:hover {
+  background: rgba(26, 115, 232, 0.14);
+  border-color: rgba(26, 115, 232, 0.35);
+  text-decoration: none;
+}
+
+[data-darkly-theme="dark"] .darkly-support-dev-btn {
+  color: #f5c842;
+  background: rgba(245, 200, 66, 0.08);
+  border-color: rgba(212, 148, 28, 0.3);
+}
+
+[data-darkly-theme="dark"] .darkly-support-dev-btn:hover {
+  background: rgba(245, 200, 66, 0.15);
+  border-color: rgba(245, 200, 66, 0.55);
+}
+
+.darkly-support-dev-icon {
+  flex-shrink: 0;
+}
+
+.darkly-settings-footer-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .darkly-settings-footer-link {

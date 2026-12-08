@@ -1,14 +1,11 @@
 import type { ProductConfig, SiteId } from '@darkly/core';
 
-/** Suite-level config — used for payment, token, and pro-cache (shared across all sites). */
+/** Suite-level config shared across all four sites. */
 export const config: ProductConfig = {
   productId: 'suite',
   productName: 'Darkly Suite',
   prefix: 'ds',
   storageKey: 'ds_preferences',
-  tokenKey: 'ds_token',
-  proCacheKey: 'ds_pro_cache',
-  apiBase: 'https://darklysuite.com/api',
   siteBase: 'https://darklysuite.com',
   alarmName: 'ds-schedule-check',
   tabUrlPattern: 'https://mail.google.com/*',
@@ -18,7 +15,7 @@ export const config: ProductConfig = {
 /**
  * Per-site config metadata for the bundle.
  * Each site gets its own storage key (ds_{site}_preferences) and alarm,
- * but shares the suite's `ds` CSS prefix, token, and payment.
+ * while sharing the suite's `ds` CSS prefix.
  */
 interface SiteConfigEntry {
   siteId: SiteId;
@@ -56,18 +53,14 @@ export const siteConfigs: Record<SiteId, SiteConfigEntry> = {
 
 /**
  * Build a full ProductConfig for a specific site within the bundle.
- * Inherits suite-level payment/token config but uses per-site storage and prefix.
  */
 export function getSiteConfig(siteId: SiteId): ProductConfig {
   const site = siteConfigs[siteId];
   return {
     productId: 'suite',
-    productName: `Darkly Suite (${siteId})`,
+    productName: 'Darkly Suite',
     prefix: config.prefix, // Unified 'ds' prefix — CSS is built with ds- at compile time
     storageKey: site.storageKey,
-    tokenKey: config.tokenKey,
-    proCacheKey: config.proCacheKey,
-    apiBase: config.apiBase,
     siteBase: config.siteBase,
     alarmName: site.alarmName,
     tabUrlPattern: site.tabUrlPattern,

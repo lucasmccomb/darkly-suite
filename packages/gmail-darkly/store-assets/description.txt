@@ -1,31 +1,26 @@
-Darkly for Gmail adds a beautiful dark mode to Gmail that goes beyond simple color inversion. A paid subscription is required to use dark mode features.
+Darkly for Gmail is a 100% free, open-source dark mode extension for Gmail. No paywalls, no accounts, no tracking — every feature is unlocked out of the box and the full source code is public on GitHub under the GNU GPL v3.0 license.
 
-SUBSCRIPTION FEATURES
+FEATURES
 
-All of the following features require an active subscription.
+- Instant dark mode — Toggle dark mode from Gmail's toolbar or press g then Shift+T
+- OS theme sync — Automatically follow your system's light/dark preference
+- Automatic scheduling — Activate dark mode between your chosen daily hours
+- Sunrise/sunset sync — Follow your local daylight hours automatically (optional geolocation)
+- Native sidebar & mini panel — Configure everything inside Gmail via InboxSDK
+- Smooth transitions — Switch modes without jarring white flashes
+- Gmail-specific overrides — Tuned for inbox, compose windows, popovers, images, avatars, emojis, and settings pages
+- Syncs across Chrome — Preferences sync across your Chrome Desktop browsers via Chrome's built-in storage
 
-- Dark mode controls: Click the Darkly icon in Gmail's toolbar to open a mini-panel with dark mode controls
-- Automatic scheduling: Set dark mode to activate and deactivate on a schedule
-- Sunrise/sunset sync: Automatically follow your local daylight hours
-- OS theme sync: Match your system's light/dark preference
-- Settings panel inside Gmail: No separate options page; everything is accessible from within Gmail
-- Smooth transitions: No jarring flashes when switching modes
-- Gmail-specific overrides: Carefully tuned for Gmail's interface including compose windows, popovers, and settings
+LOOKING FOR SHEETS, DOCS, AND DRIVE TOO?
 
-SUBSCRIPTION
-
-All features require a paid subscription. After installing, you can view subscription options and choose a plan that works for you. Plans start at $0.99/month, with yearly and lifetime options available. You'll sign in with your Google account to verify your email, then complete checkout securely through Stripe. You can manage or cancel your subscription at any time from within the extension's settings.
-
-HOW IT WORKS
-
-After installing, a subscription page opens at gmaildarkly.com where you can choose a plan. Sign in with your Google account to verify your email, then complete checkout securely through Stripe. Once subscribed, navigate to Gmail to start using dark mode. You may need to refresh Gmail to see the Darkly button appear in Gmail's toolbar. Click the Darkly toggle in Gmail's toolbar to open the mini-panel to control the dark mode setting or open the "All Settings" panel using the button in the right rail in Gmail to configure more settings.
-
-Your preferences sync across your desktop Chrome browsers using Chrome's built-in sync.
+Check out Darkly Suite — our free, open-source all-in-one extension covering Gmail, Google Sheets, Google Docs, and Google Drive together.
 
 PRIVACY
 
-Darkly for Gmail does not read your emails, collect personal data, or send analytics. Your preferences are stored locally using Chrome's storage API. An anonymous device token is used to verify your subscription status. No personal information is transmitted. See our full privacy policy at https://gmaildarkly.com/privacy.
+Darkly for Gmail does not read your emails, collect personal data, require sign-in, or send analytics. Preferences are stored locally using Chrome's storage API. If you opt in to sunrise/sunset mode, rounded coordinates (~11 km) are sent only to the public sunrise-sunset.org API. Full privacy policy: https://darklysuite.com/privacy.
 
-SUPPORT
+OPEN SOURCE & SUPPORT
 
-Visit https://gmaildarkly.com for documentation and support, or email admin@darklysuite.com.
+Source code & issue tracker: https://github.com/lucasmccomb/darkly-suite
+Documentation & support: https://darklysuite.com/support
+Email: admin@darklysuite.com

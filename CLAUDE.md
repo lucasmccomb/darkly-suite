@@ -2,7 +2,9 @@
 
 ## Project Overview
 
-Unified pnpm workspace monorepo that builds **5 Chrome extensions** (Darkly for Gmail, Darkly for Sheets, Darkly for Docs, Darkly Suite bundle, Browse Darkly) from shared code, served by a **unified landing page and payment backend** at **darklysuite.com**.
+Unified pnpm workspace monorepo that builds **5 Chrome extensions** (Darkly for Gmail, Darkly for Sheets, Darkly for Docs, Darkly Suite bundle, Browse Darkly) from shared code, with marketing sites led by **darklysuite.com**.
+
+The project is **100% free and open source (GPL-3.0-or-later)**. There is no paywall, licensing, database, OAuth, or account/admin portal.
 
 ## CRITICAL: CWS Launch Status Table (Session Start)
 
@@ -40,6 +42,7 @@ pnpm dev:gmail                  # Dev mode for Gmail extension
 pnpm dev:sheets                 # Dev mode for Sheets extension
 pnpm dev:docs                   # Dev mode for Docs extension
 pnpm dev:suite                  # Dev mode for Darkly Suite bundle
+pnpm dev:browse                 # Dev mode for Browse Darkly
 pnpm dev:landing                # Dev mode for darklysuite.com
 pnpm dev:landing-gmail          # Dev mode for gmaildarkly.com
 ```
@@ -67,22 +70,24 @@ All checks must pass before pushing. CI runs the same checks.
 
 ```
 packages/
-  core/                  @darkly/core — shared theme engine, storage, payment, UI
+  core/                  @darkly/core — shared theme engine, storage, UI
   site-gmail/            @darkly/site-gmail — Gmail-specific (InboxSDK, overrides)
   site-sheets/           @darkly/site-sheets — Sheets-specific (Waffle grid, overrides)
   site-docs/             @darkly/site-docs — Docs-specific (Kix canvas, overrides)
+  site-drive/            @darkly/site-drive — Drive-specific (overrides)
   site-generic/          @darkly/site-generic — generic any-website engine for Browse Darkly
   gmail-darkly/          Individual Gmail extension
   sheets-darkly/         Individual Sheets extension
   docs-darkly/           Individual Docs extension
   darkly-suite/          Darkly Suite bundle extension
   browse-darkly/         Browse Darkly extension (dark mode for every website)
-  landing-shared/        @darkly/landing-shared — shared landing components & backend
+  landing-shared/        @darkly/landing-shared — shared landing components & constants
   landing-suite/         darklysuite.com (Vite + React + Cloudflare Pages)
-  landing-gmail/         gmaildarkly.com (Vite + React, marketing only)
-  landing-sheets/        sheetsdarkly.com (Vite + React, marketing only)
-  landing-docs/          docsdarkly.com (Vite + React, marketing only)
-  landing-browse/        browsedarkly.com (Vite + React, marketing only)
+  landing-gmail/         gmaildarkly.com (Vite + React)
+  landing-sheets/        sheetsdarkly.com (Vite + React)
+  landing-docs/          docsdarkly.com (Vite + React)
+  landing-browse/        browsedarkly.com (Vite + React)
+  screenshot-harness/    Store screenshot generation pipeline
 ```
 
 ## Architecture: How Code Sharing Works
@@ -119,36 +124,23 @@ browse-darkly ← @darkly/core + @darkly/site-generic
 
 The bundle uses **per-site prefixes for theme CSS** (so override CSS works unchanged) and `ds-` only for UI components and storage keys.
 
-## CRITICAL: ALWAYS Use Dev Mode for Building Extensions
+## Building Extensions for Chrome Testing
 
-**NEVER use `pnpm -r build` or `pnpm --filter {pkg} build` when the user needs to test in Chrome.** Production builds enable the Stripe paywall (`__DEV_MODE__=false`), which blocks all functionality behind payment. Always use the dev commands instead.
-
-### The rule is simple:
-
-- **For testing in Chrome** → `pnpm dev:{product}` (ALWAYS)
-- **For pre-commit verification only** → `pnpm -r build` (only to check builds pass, then immediately re-run dev mode)
-
-### Dev commands:
+Use `pnpm dev:{product}` to test in Chrome. It runs webpack in watch mode and rebuilds on save.
 
 ```bash
-pnpm dev:gmail                  # Gmail Darkly (dev mode, paywall disabled)
-pnpm dev:sheets                 # Sheets Darkly (dev mode, paywall disabled)
-pnpm dev:docs                   # Docs Darkly (dev mode, paywall disabled)
-pnpm dev:suite                  # Darkly Suite bundle (dev mode, paywall disabled)
+pnpm dev:gmail                  # Darkly for Gmail
+pnpm dev:sheets                 # Darkly for Sheets
+pnpm dev:docs                   # Darkly for Docs
+pnpm dev:suite                  # Darkly Suite bundle
+pnpm dev:browse                 # Browse Darkly
 ```
 
-### What dev mode does:
+`__DEV_MODE__` only enables console logging. It gates nothing, so a production build (`pnpm -r build`) is functionally the same, just quieter. Dev builds are still the right default: they rebuild on save and log.
 
-- Sets `__DEV_MODE__=true` → bypasses Stripe payment gate (`isPro()` returns `true`)
-- Runs webpack in watch mode (auto-rebuilds on file save)
+### After building
 
-### WARNING: Production builds overwrite dev builds
-
-Running `pnpm -r build` overwrites `dist/` with production output (`__DEV_MODE__=false`). If you ran `pnpm -r build` for verification, you MUST re-run `pnpm dev:{product}` afterward before the user tests in Chrome. Otherwise the extension will hit the paywall.
-
-### After building:
-
-Always provide the **full dist path starting from `~`** so the user can navigate to it in Finder:
+Give the **full dist path starting from `~`**:
 
 ```
 ~/code/darkly-suite-repos/{clone}/packages/{extension}/dist/
@@ -156,15 +148,13 @@ Always provide the **full dist path starting from `~`** so the user can navigate
 
 For example: `~/code/darkly-suite-repos/darkly-suite-0/packages/gmail-darkly/dist/`
 
-Then tell the user to load/refresh the extension in `chrome://extensions` (or Cmd+R on the extensions page).
+Then tell the user to load or refresh the extension in `chrome://extensions` (or Cmd+R on that page).
 
-## CRITICAL: Auto-Build After Code Changes
+## Auto-Build After Code Changes
 
-**After making ANY code changes, automatically rebuild with dev mode so the user can test in Chrome immediately.** Do not wait to be asked.
+After code changes, rebuild with dev mode so the user can test in Chrome. Do not wait to be asked.
 
-### Decision flow:
-
-1. **Determine affected extension(s)** from the files changed:
+1. **Find the affected extensions** from the changed files:
 
 | Changed package | Affected extensions | Dev command |
 |-----------------|--------------------:|-------------|
@@ -172,23 +162,18 @@ Then tell the user to load/refresh the extension in `chrome://extensions` (or Cm
 | `site-gmail/` | `gmail-darkly`, `darkly-suite` | `pnpm dev:gmail` |
 | `site-sheets/` | `sheets-darkly`, `darkly-suite` | `pnpm dev:sheets` |
 | `site-docs/` | `docs-darkly`, `darkly-suite` | `pnpm dev:docs` |
+| `site-drive/` | `darkly-suite` | `pnpm dev:suite` |
+| `site-generic/` | `browse-darkly` | `pnpm dev:browse` |
 | `gmail-darkly/` | `gmail-darkly` | `pnpm dev:gmail` |
 | `sheets-darkly/` | `sheets-darkly` | `pnpm dev:sheets` |
 | `docs-darkly/` | `docs-darkly` | `pnpm dev:docs` |
 | `darkly-suite/` | `darkly-suite` | `pnpm dev:suite` |
-| `landing-suite/` | Landing page only | `pnpm dev:landing` |
+| `browse-darkly/` | `browse-darkly` | `pnpm dev:browse` |
+| `landing-*` | Landing pages only | `pnpm dev:landing` (or `dev:landing-gmail`, `-docs`, `-browse`) |
 
-2. **If a dev server is already running** (watch mode): webpack watch handles rebuilds automatically — just tell the user to refresh the extension.
-
-3. **If no dev server is running**: Start one with `pnpm dev:{product}`.
-
-4. **After pre-commit verification** (`pnpm -r build`): ALWAYS re-run `pnpm dev:{product}` to restore dev mode in `dist/`.
-
-5. **After build completes**: Provide the **full dist path starting from `~`** (e.g., `~/code/darkly-suite-repos/darkly-suite-0/packages/gmail-darkly/dist/`) and tell the user to load/refresh the extension in `chrome://extensions` (or Cmd+R on the extensions page).
-
-### Why this matters
-
-Chrome extensions load from `dist/`. Production builds enable the paywall. The user CANNOT test functionality with a production build unless they have a paid license. Always leave `dist/` in dev mode.
+2. **Dev server already running**: watch mode rebuilds. Tell the user to refresh the extension.
+3. **No dev server running**: start `pnpm dev:{product}`.
+4. **After the build**: give the dist path and the refresh instruction above.
 
 ## CRITICAL: Do NOT Use Chrome Browser Automation for Debugging
 
@@ -205,26 +190,17 @@ Instead, debug extension issues by:
 
 ## CRITICAL: Verify Before Committing
 
-### During active development (dev server running)
-
-Use the **lightweight check** — no build step, since the dev server already validates compilation:
+During active development (dev server running), use the lightweight check:
 ```bash
 pnpm -r lint && pnpm -r type-check && pnpm -r test
 ```
 
-### Before committing / pushing
-
-Run the **full verification suite** including production build:
+Before committing or pushing, run the full suite:
 ```bash
 pnpm -r lint && pnpm -r type-check && pnpm -r test && pnpm -r build
 ```
 
-**IMPORTANT: `pnpm -r build` overwrites `dist/` with production builds (`__DEV_MODE__=false`).** After running the full suite, you MUST restart the dev server to restore the dev build:
-```bash
-pnpm dev:{product}   # Restores __DEV_MODE__=true in dist/
-```
-
-Fix any errors immediately. Never commit code that doesn't pass all checks.
+Fix errors immediately. Never commit code that fails a check. A production build overwrites `dist/`; restart `pnpm dev:{product}` afterward if the user is testing.
 
 ## ThemeEngine Save Rules
 
@@ -243,127 +219,36 @@ Fix any errors immediately. Never commit code that doesn't pass all checks.
 ```typescript
 type SiteId = 'gmail' | 'sheets' | 'docs' | 'drive';
 type ProductId = 'gmail' | 'sheets' | 'docs' | 'suite' | 'browse';
-type Plan = 'monthly' | 'yearly' | 'lifetime';
 
 interface ProductConfig {
   productId: ProductId;
+  productName: string;
   prefix: string;           // 'gd' | 'sd' | 'dd' | 'ds' | 'bd'
   storageKey: string;        // 'gd_preferences' | 'ds_gmail_preferences'
-  tokenKey: string;          // 'gd_token' | 'ds_token'
-  apiBase: string;           // 'https://darklysuite.com/api'
+  siteBase: string;
+  alarmName: string;
+  tabUrlPattern: string;
   // ... see @darkly/core/src/config.ts for full interface
 }
 ```
 
-## Landing Page
+## Landing Pages
 
 ```bash
 cd packages/landing-suite
 pnpm dev                                    # Local development
-npx wrangler pages dev dist --d1=DB         # Test with D1 locally
 ```
 
-## Payment System
+The sites are static Vite + React apps on Cloudflare Pages. The only server code is the status stub below.
 
-- Single Stripe account with 5 products × 3 plans = 15 prices
-- Checkout flow: Extension → darklysuite.com/api/checkout → Stripe → webhook → D1 license
-- Suite license automatically grants access to individual product queries
+## Licensing & Donations
 
-### CRITICAL: Use Stripe CLI for All Stripe Tasks
-
-The Stripe CLI (`stripe`) is installed and configured with sandbox/test mode keys. **Always use it directly** to verify, create, update, or manage Stripe resources — do NOT ask the user to do Stripe tasks you can accomplish yourself.
-
-#### ALWAYS pass `--project-name default`
-
-Darkly's Stripe account is **Eluketronic LLC** (`acct_1T04fqJ1nxcsVJaF`), stored as the CLI's `[default]` profile. But `~/.config/stripe/config.toml` sets `project-name = 'evoglyph'` at the top, so a **bare `stripe` command silently talks to the unrelated evoglyph account**. Every Darkly command needs the flag:
-
-```bash
-stripe products list --project-name default            # test mode
-stripe products list --project-name default --live     # live mode
-```
-
-Without it you get another account's data and may conclude Darkly's Stripe is unconfigured. It is configured — this flag is the whole difference. (A previous session lost time to exactly this and filed it as a launch blocker.)
-
-**Self-service first**: Attempt any Stripe-related task autonomously before asking the user. Only escalate if the CLI lacks the needed capability or the task requires live/production mode.
-
-#### Common operations:
-
-```bash
-# List and verify resources
-stripe products list
-stripe prices list --product prod_XXXXX
-stripe coupons list
-stripe customers list --email "user@example.com"
-stripe subscriptions list --customer cus_XXXXX
-
-# Create resources
-stripe products create --name "Product Name"
-stripe prices create --product prod_XXXXX --unit-amount 999 --currency usd --recurring[interval]=month
-stripe coupons create --percent-off 100 --duration once --id "PROMO_CODE_NAME"
-stripe promotion_codes create --coupon "COUPON_ID" --code "USER_FACING_CODE"
-
-# Verify configuration matches wrangler.toml
-stripe prices retrieve price_XXXXX
-
-# Inspect webhook events
-stripe events list --limit 5
-stripe logs tail  # Live tail of API requests
-```
-
-#### When to use the CLI:
-
-| Task | Do this | Don't do this |
-|------|---------|---------------|
-| Verify a price ID exists | `stripe prices retrieve price_XXX` | Ask the user to check Stripe dashboard |
-| Create a promo/coupon code | `stripe coupons create ...` | Ask the user to create it manually |
-| Check a customer's subscription | `stripe subscriptions list --customer cus_XXX` | Ask the user to look it up |
-| Confirm product setup | `stripe products list` | Assume it's correct |
-| Debug a payment issue | `stripe events list --type checkout.session.completed` | Guess at the problem |
-| Wire new prices into wrangler.toml | Retrieve IDs with CLI, then edit the file | Ask the user for the price IDs |
-
-#### Sandbox vs Production:
-
-The CLI defaults to **test/sandbox mode** (safe for all operations). To work with production:
-- Add `--live` flag (requires explicit user authorization)
-- **Never create, modify, or delete production resources without explicit user confirmation**
-
-### Resetting a User to Free State (License Cleanup)
-
-When the user asks to delete a subscription/license for E2E testing, follow these steps **in order** (FK constraints require this sequence):
-
-```bash
-# 1. Find the customer and subscription in Stripe
-stripe customers list --email "user@example.com"
-stripe subscriptions list --customer cus_XXXXX
-
-# 2. Cancel the Stripe subscription (requires "yes" confirmation)
-echo "yes" | stripe subscriptions cancel sub_XXXXX
-
-# 3. Find the license ID in D1
-yes | npx wrangler d1 execute darkly-suite-db --remote \
-  --command "SELECT id, token, email, product, plan FROM licenses WHERE email = 'user@example.com';"
-
-# 4. Clean up FK references BEFORE deleting the license (order matters)
-yes | npx wrangler d1 execute darkly-suite-db --remote \
-  --command "UPDATE discount_codes SET used_by_license_id = NULL WHERE used_by_license_id = {LICENSE_ID};"
-
-yes | npx wrangler d1 execute darkly-suite-db --remote \
-  --command "DELETE FROM discount_code_usages WHERE license_id = {LICENSE_ID};"
-
-# 5. Delete the license record
-yes | npx wrangler d1 execute darkly-suite-db --remote \
-  --command "DELETE FROM licenses WHERE id = {LICENSE_ID};"
-
-# 6. Also delete any user sessions so account portal login is reset
-yes | npx wrangler d1 execute darkly-suite-db --remote \
-  --command "DELETE FROM user_sessions WHERE email = 'user@example.com';"
-```
-
-**Important notes:**
-- Always pipe `yes |` to wrangler commands — they prompt for confirmation on remote databases
-- Steps 4-5 order is critical: D1 has FK constraints from `discount_codes.used_by_license_id` and `discount_code_usages.license_id` → `licenses.id`
-- After cleanup, tell the user to **remove and re-add the extension** in Chrome to clear local storage and simulate a fresh install
-- If the user has multiple licenses (e.g., sheets + gmail), repeat steps 4-6 for each license ID
+- License: **GPL-3.0-or-later** (`LICENSE` at the root; every `package.json` declares it). New dependencies must be GPL-compatible.
+- Donations use a hosted Stripe Payment Link only. There is no payment backend.
+- `DONATE_URL` in `packages/core/src/config.ts` points to `https://darklysuite.com/#support`. Extensions link there, so the Stripe link can change without a Chrome Web Store resubmission.
+- `STRIPE_DONATE_URL` in `packages/landing-shared/src/constants.ts` is the single place for the Stripe URL. It is still a `REPLACE_WITH_YOUR_STRIPE_DONATE_LINK` placeholder until set. `OpenSourceSupport.tsx` falls back to the repo link while it is a placeholder.
+- `packages/landing-suite/functions/api/status/[token].ts` is a static stub that returns `paid: true`. **Keep it.** Legacy Darkly for Gmail v1.0.2 installs call it to unlock before Chrome updates them to the free release.
+- Never reintroduce paywalls, license tokens, D1, OAuth, or Stripe server code.
 
 ## Conflict Detection
 
@@ -372,11 +257,6 @@ When both a standalone extension and the bundle are installed:
 - First extension to load claims the page
 - Second extension logs a warning and exits
 
-## Environment Variables (Cloudflare Pages)
+## Environment Variables
 
-See `packages/landing-suite/wrangler.toml` for binding configuration. Required vars:
-- `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`
-- 15× `STRIPE_PRICE_{PRODUCT}_{PLAN}` (e.g., `STRIPE_PRICE_GMAIL_YEARLY`)
-- `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`
-- `ADMIN_EMAIL`
-- D1 binding: `DB`
+None required. `packages/landing-suite/wrangler.toml` sets only `ENVIRONMENT` and `SITE_URL`.

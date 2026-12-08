@@ -1,7 +1,7 @@
 {
   "name": "darkly-suite",
   "version": "1.0.0",
-  "license": "UNLICENSED",
+  "license": "GPL-3.0-or-later",
   "private": true,
   "description": "Unified monorepo for Darkly for Gmail, Darkly for Sheets, Darkly for Docs, and Darkly Suite bundle",
   "scripts": {

@@ -1,14 +1,14 @@
 # Darkly Suite
 
-> Unified monorepo for 5 Chrome extensions that bring dark mode to Google Workspace and the rest of the web -- Gmail, Sheets, Docs, a combined bundle, and Browse Darkly for every website -- built from shared code with a single payment backend.
+> Free, open-source (GNU GPL v3.0) monorepo for 5 Chrome extensions that bring dark mode to Google Workspace and the rest of the web — Gmail, Sheets, Docs, Drive (combined in Darkly Suite), and Browse Darkly for every website.
 
-**[darklysuite.com](https://darklysuite.com)** | **[gmaildarkly.com](https://gmaildarkly.com)**
+**[darklysuite.com](https://darklysuite.com)** | **[Interactive Demo](docs/demo/darkly-suite-demo.html)** | **[System Map](docs/system-map/darkly-suite-map.html)**
 
 ## Chrome Web Store Launch Status
 
 | Extension | In Development | CWS In-Review | CWS Approved | Published | Version |
 |-----------|:-:|:-:|:-:|:-:|---------|
-| Darkly for Gmail | :white_check_mark: | :white_check_mark: | :white_check_mark: | :white_check_mark: | 1.0.2 |
+| Darkly for Gmail | :white_check_mark: | :white_check_mark: | :white_check_mark: | :white_check_mark: | 1.1.0 |
 | Darkly for Sheets | :white_check_mark: | | | | 1.0.0 |
 | Darkly for Docs | :white_check_mark: | | | | 1.0.0 |
 | Darkly Suite | :white_check_mark: | | | | 1.0.0 |
@@ -18,17 +18,25 @@
 
 ## Screenshots
 
-### Darkly for Gmail
+### Darkly Suite — Light & Dark Split View
 
-![Darkly for Gmail](packages/landing-gmail/public/images/screenshots/panel-open-dark.jpg)
+![Darkly Suite Split View](packages/darkly-suite/store-assets/screenshots/01-suite-hero-split-1280x800.jpg)
 
-### Darkly for Sheets
+### Gmail + In-App Settings Sidebar
 
-![Darkly for Sheets](packages/sheets-darkly/store-assets/screenshots/panel-open-dark-1280x800.jpg)
+![Darkly Suite for Gmail](packages/darkly-suite/store-assets/screenshots/02-gmail-dark-panel-1280x800.jpg)
 
-### Darkly for Docs
+### Google Sheets + Preserve Grid Colors
 
-![Darkly for Docs](packages/landing-docs/public/images/screenshots/panel-open-dark.jpg)
+![Darkly Suite for Sheets](packages/darkly-suite/store-assets/screenshots/03-sheets-preserve-grid-1280x800.jpg)
+
+### Google Docs + Preserve Page Colors
+
+![Darkly Suite for Docs](packages/darkly-suite/store-assets/screenshots/04-docs-preserve-page-1280x800.jpg)
+
+### Google Drive + 5 Scheduling Modes
+
+![Darkly Suite for Drive](packages/darkly-suite/store-assets/screenshots/05-drive-and-modes-1280x800.jpg)
 
 ## Table of Contents
 
@@ -63,7 +71,7 @@
 
 ## What is Darkly Suite?
 
-Darkly Suite is a family of Chrome extensions providing dark mode for Google Workspace applications. Each extension uses a CSS filter-based inversion strategy with targeted overrides for media elements and site-specific UI chrome, plus a CSS custom properties system for theme presets. Users get system theme sync, time-based scheduling, sunrise/sunset automation, and five color presets out of the box. The extensions are built from a shared codebase in this pnpm monorepo, with a unified Stripe payment backend hosted on Cloudflare Pages.
+Darkly Suite is a 100% free, open-source (GNU GPL v3.0) family of Chrome extensions providing dark mode for Google Workspace applications. Each extension uses GPU-accelerated CSS filter inversion with targeted re-inversion for media elements, charts, Drive file icons, collaborator cursors, and optional **Preserve Grid Colors** (Sheets) / **Preserve Page Colors** (Docs) toggles. Users get OS theme sync, custom daily scheduling, and local sunrise/sunset automation out of the box — with zero accounts, zero paywalls, and zero telemetry.
 
 ## Extensions at a Glance
 
@@ -441,6 +449,6 @@ Manual deploy uploads the pre-built `dist/` directory directly to Cloudflare's C
 
 ## License
 
-Copyright © 2026 Lucas McComb. All rights reserved. This source is public so it can be read and evaluated as a work sample — it is not open source, and no right to use, modify, or redistribute it is granted. See [NOTICE](NOTICE).
+Darkly Suite is free software licensed under the **GNU General Public License v3.0 (GPL-3.0-or-later)**. See [LICENSE](LICENSE) for the full text.
 
 Third-party dependencies bundled into each extension keep their own licenses and are attributed in the `THIRD-PARTY-LICENSES.txt` that ships in every extension package.

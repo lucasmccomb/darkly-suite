@@ -70,14 +70,9 @@ export function createToolbarDropdown(
   root.render(
     <DarklyProvider config={config}>
       <MiniControlPanel
-        isPro={options.isPro}
         onAllSettings={() => {
           options.onClose();
           options.onAllSettings();
-        }}
-        onUpgrade={() => {
-          options.onClose();
-          options.onUpgrade();
         }}
         onClose={options.onClose}
       />

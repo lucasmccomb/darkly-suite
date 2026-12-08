@@ -1,10 +1,8 @@
 # Contributing to Darkly Suite
 
-This repository is published so the code can be read and evaluated. It is not open source (see [NOTICE](NOTICE)), and outside pull requests are not being accepted — please don't spend time on one.
+Darkly Suite is **100% free and open source** under the [GNU General Public License v3.0](LICENSE). Contributions, bug reports, CSS override fixes, and pull requests are warmly welcome!
 
-Security reports are the exception and are always welcome: see [SECURITY.md](SECURITY.md).
-
-The rest of this file documents how the project is built and tested, for anyone reading the source.
+For security vulnerabilities, please follow [SECURITY.md](SECURITY.md) rather than opening a public issue.
 
 ## Setup
 
@@ -17,13 +15,15 @@ Then load any extension's `dist/` directory in Chrome via `chrome://extensions` 
 
 ## Development
 
-Each extension has a dev mode that disables the paywall and runs webpack in watch mode:
+Each extension has a watch-mode dev script that rebuilds on file save:
 
 ```bash
-pnpm dev:gmail
-pnpm dev:sheets
-pnpm dev:docs
-pnpm dev:suite
+pnpm dev:suite    # Darkly Suite bundle (Gmail, Sheets, Docs, Drive)
+pnpm dev:gmail    # Darkly for Gmail
+pnpm dev:sheets   # Darkly for Sheets
+pnpm dev:docs     # Darkly for Docs
+pnpm dev:browse   # Browse Darkly
+pnpm dev:landing  # darklysuite.com
 ```
 
 ## Tests
@@ -32,16 +32,16 @@ pnpm dev:suite
 pnpm -r test
 ```
 
-Tests live in `packages/core/src/**/__tests__/` and `packages/landing-shared/functions/__tests__/`.
+Tests live in `packages/core/src/**/__tests__/`.
 
-## Pull request conventions
+## Pull request guidelines
 
-These are the conventions this project follows internally:
-
-- One concern per PR
-- Include a brief test plan in the description
-- Make sure `pnpm -r lint && pnpm -r type-check && pnpm -r test && pnpm -r build` all pass before pushing
-- Reference an issue number in the commit message: `#123: Brief description`
+- Keep PRs focused on a single concern
+- Include a brief summary and test notes in the description
+- Verify all checks pass before opening a PR:
+  ```bash
+  pnpm -r lint && pnpm -r type-check && pnpm -r test && pnpm -r build
+  ```
 
 ## Code style
 

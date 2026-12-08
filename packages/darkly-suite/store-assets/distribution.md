@@ -1,22 +1,19 @@
 # Distribution Settings — Darkly Suite
 
+## Payments
+
+Select: **Free** (do NOT check "Contains in-app purchases")
+
+Darkly Suite is 100% free and open source (GNU GPL v3.0). Every feature is unlocked out of the box with no accounts, subscriptions, or paywalls. An optional external link to support the developer exists in the settings footer and on darklysuite.com, and unlocks no gated functionality.
+
 ## Visibility
 
-Public
+Select: **Public**
 
-## Regions
+## Distribution
 
-All regions
-
-## Pricing
-
-Free
-
-## In-App Purchases
-
-Yes — premium features (sunrise/sunset scheduling, advanced themes) available
-via Stripe checkout at darklysuite.com. Free tier includes basic dark mode toggle
-and manual scheduling.
+- [x] All regions
+- [x] All unlisted regions
 
 ## Mature Content
 
