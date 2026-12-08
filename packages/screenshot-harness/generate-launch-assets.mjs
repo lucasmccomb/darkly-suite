@@ -20,11 +20,12 @@ const DEMO_URL = pathToFileURL(DEMO_FILE).href;
 const CWS_DIR = path.join(ROOT, 'packages/darkly-suite/store-assets/screenshots');
 const CWS_ROOT = path.join(ROOT, 'packages/darkly-suite/store-assets');
 const LANDING_SHOTS = path.join(ROOT, 'packages/landing-suite/public/images/screenshots');
+const GMAIL_CWS_DIR = path.join(ROOT, 'packages/gmail-darkly/store-assets/screenshots');
 const PORTFOLIO_DIR = path.join(ROOT, 'docs/marketing/portfolio');
 const LINKEDIN_DIR = path.join(ROOT, 'docs/marketing/linkedin');
 const TMP_DIR = path.join(__dirname, 'output/launch-raw');
 
-for (const d of [CWS_DIR, LANDING_SHOTS, PORTFOLIO_DIR, LINKEDIN_DIR, TMP_DIR]) {
+for (const d of [CWS_DIR, GMAIL_CWS_DIR, LANDING_SHOTS, PORTFOLIO_DIR, LINKEDIN_DIR, TMP_DIR]) {
   fs.mkdirSync(d, { recursive: true });
 }
 
@@ -191,19 +192,28 @@ async function main() {
   const cws4 = path.join(CWS_DIR, '04-docs-preserve-page-1280x800.jpg');
   await renderHtmlCard(page1x, cwsCardHtml({
     eyebrow: 'Google Docs',
-    title: 'Comfortable Writing with Preserve Page Colors',
-    subtitle: 'Darkens toolbars, rulers, and Kix canvas — or keeps pages light with one click.',
-    imgUri: uri.docsDarkPanel,
+    title: 'Dark Docs + Preserve Page Colors',
+    subtitle: 'Toolbars, rulers, and menus go dark while pages keep their print-accurate colors.',
+    imgUri: uri.docsDarkPreserve,
   }), cws4, 1280, 800, 'jpg');
 
   // Shot 5: Google Drive + All 4 Apps Overview
   const cws5 = path.join(CWS_DIR, '05-drive-and-modes-1280x800.jpg');
   await renderHtmlCard(page1x, cwsCardHtml({
     eyebrow: 'Google Drive & Smart Scheduling',
-    title: 'Dark Drive Dashboard + 5 Automatic Modes',
-    subtitle: 'File icons, folders, and avatars stay true-color while Drive follows your schedule or local sunset.',
+    title: 'Dark Drive + 5 Theme Modes',
+    subtitle: 'File icons and folders keep their colors. Choose Dark, System, Default, Schedule, or Sunrise/Sunset.',
     imgUri: uri.driveDarkPanel,
   }), cws5, 1280, 800, 'jpg');
+
+  // Darkly for Gmail listing: Gmail-only hero + the shared Gmail panel shot
+  await renderHtmlCard(page1x, cwsCardHtml({
+    eyebrow: '100% Free & Open Source · GNU GPL v3.0',
+    title: 'Dark Mode for Gmail',
+    subtitle: 'Inbox, threads, and compose go dark while photos, avatars, and emoji keep their colors.',
+    imgUri: uri.gmailSplit,
+  }), path.join(GMAIL_CWS_DIR, '01-gmail-hero-split-1280x800.jpg'), 1280, 800, 'jpg');
+  fs.copyFileSync(cws2, path.join(GMAIL_CWS_DIR, '02-gmail-dark-panel-1280x800.jpg'));
 
   // Copy to landing-suite public screenshots
   fs.copyFileSync(cws1, path.join(LANDING_SHOTS, 'suite-split-hero.jpg'));
